@@ -1,0 +1,11 @@
+import { config } from "dotenv";
+import { defineConfig, devices } from "@playwright/test";
+config({ path: ".env.local", quiet: true });
+process.env.STRIPE_WEBHOOK_SECRET = "whsec_e2e";
+/** The app under test runs on :3001 against the local Supabase and stripe-mock, never the real Stripe. */
+export default defineConfig({
+  testDir: "tests/e2e", fullyParallel: true, workers: 4, timeout: 60_000, expect: { timeout: 10_000 }, reporter: "line",
+  use: { baseURL: "http://localhost:3001", trace: "retain-on-failure" },
+  projects: [{ name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } }, { name: "mobile", use: { ...devices["Pixel 7"], viewport: { width: 375, height: 800 } } }],
+  webServer: { command: "npx next start -p 3001", url: "http://localhost:3001/sign-in", reuseExistingServer: true, env: { APP_URL: "http://localhost:3001", STRIPE_SECRET_KEY: "sk_test_mock", STRIPE_API_BASE: "http://localhost:12111", STRIPE_WEBHOOK_SECRET: "whsec_e2e" } },
+});

@@ -1,0 +1,25 @@
+"use client";
+import { useRef, useState } from "react";
+import { toast } from "sonner";
+import { Select, Text, useRun } from "@/components/admin/ui";
+import { Alert, Money } from "@/components/bits";
+import { Button } from "@/components/ui/button";
+import { Sheet } from "@/components/ui/sheet";
+import { adjust, previewTopupRefund, refundTopup, retryCardRefund, setLead, type RefundTerms } from "@/lib/actions/admin";
+import { adminError } from "@/lib/admin-errors";
+import { parseAED } from "@/lib/money";
+export function AdjustForm({ clients, fixed }: { clients: [string, string][]; fixed?: string }) {
+  const [client, setClient] = useState(fixed ?? ""); const [dir, setDir] = useState("credit"); const [amount, setAmount] = useState(""); const [reason, setReason] = useState(""); const [expires, setExpires] = useState(""); const key = useRef(crypto.randomUUID()); const { error, busy, run } = useRun(); const fils = parseAED(amount);
+  return <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (fils !== null) run(() => adjust({ client, fils, direction: dir, reason, expires, key: key.current }), () => { key.current = crypto.randomUUID(); setAmount(""); setReason(""); toast.success("Balance adjusted. The client has been told."); }); }}>
+    {!fixed && <Select label="Client" required value={client} onChange={(e) => setClient(e.target.value)} options={[["", "Choose a client"], ...clients]} />}<div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3"><Select label="Direction" value={dir} onChange={(e) => setDir(e.target.value)} options={[["credit", "Add credit"], ["debit", "Remove credit"]]} /><Text label="Amount (AED)" inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} />{dir === "credit" && <Text label="Expires (default 12 months)" type="date" value={expires} onChange={(e) => setExpires(e.target.value)} />}</div>
+    <Text area label="Reason, at least 10 characters (the client sees this)" value={reason} onChange={(e) => setReason(e.target.value)} />{error && <Alert>{error}</Alert>}<Button disabled={busy || !client || !fils || reason.trim().length < 10}>{busy ? "Working…" : dir === "credit" ? "Add credit" : "Remove credit"}</Button></form>;
+}
+export function LeadPicker({ client, value, staff }: { client: string; value: string | null; staff: [string, string][] }) { const { error, busy, run } = useRun(); return <div><Select label="Account lead" disabled={busy} value={value ?? ""} onChange={(e) => run(() => setLead(client, e.target.value), "Account lead updated.")} options={[["", "Nobody yet"], ...staff]} />{error && <Alert>{error}</Alert>}</div>; }
+const cardNote = (r: string) => r === "sent" ? "Refunded to the client's card." : r === "no_card" ? "Wallet updated. There was no card payment to refund." : "Wallet updated, but Stripe didn't accept the card refund. Use Retry card refund.";
+export function TopupRefund({ id, label }: { id: string; label: string }) {
+  const [open, setOpen] = useState(false); const [q, setQ] = useState<RefundTerms | null>(null); const [reason, setReason] = useState(""); const { error, busy, run } = useRun();
+  const Row = ({ l, v, b }: { l: string; v: number; b?: boolean }) => <div className={`flex justify-between gap-4 ${b ? "border-t border-dashed border-line pt-2 font-semibold" : ""}`}><dt>{l}</dt><dd><Money fils={v} /></dd></div>;
+  return <><Button variant="soft" disabled={busy} onClick={() => { setQ(null); setOpen(true); run(() => previewTopupRefund(id), setQ); }}>Refund</Button><Sheet open={open} onOpenChange={setOpen} title={`Refund ${label}`}><div className="grid gap-4">{!q && !error && <p className="text-muted">Working out the refund…</p>}
+    {q && !q.allowed && <Alert>{adminError({ ok: false, error: q.why!, detail: { days: q.days } })}</Alert>}{q?.allowed && <><dl className="grid gap-2 rounded-tile bg-white p-4"><Row l="Paid credit removed" v={-q.paid_credit} /><Row l="Unspent bonus clawed back" v={-q.clawback} />{q.bonus_used > 0 && <Row l="Bonus already used, taken off the refund" v={-q.bonus_used} />}<Row l="Refund before VAT" v={q.cash} /><Row l="VAT reversed on the credit note" v={q.vat} /><Row b l="Back to the client's card" v={q.cash + q.vat} /></dl><p className="text-muted">A tax credit note is issued and emailed. Tier progress doesn&apos;t change.</p><Text area label="Reason, at least 10 characters" value={reason} onChange={(e) => setReason(e.target.value)} /><Button variant="danger" disabled={busy || reason.trim().length < 10} onClick={() => run(() => refundTopup({ id, reason }), (r) => { setOpen(false); (r === "failed" ? toast.error : toast.success)(cardNote(r)); })}>{busy ? "Working…" : "Refund this top-up"}</Button></>}{error && <Alert>{error}</Alert>}</div></Sheet></>;
+}
+export function RetryRefund({ id }: { id: string }) { const { busy, run } = useRun(); return <Button variant="danger" disabled={busy} onClick={() => run(() => retryCardRefund(id), (r) => { (r === "failed" ? toast.error : toast.success)(cardNote(r)); })}>Retry card refund</Button>; }

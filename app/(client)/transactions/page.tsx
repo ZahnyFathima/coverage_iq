@@ -1,0 +1,30 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { Breakdown, Empty, Money } from "@/components/bits";
+import { Button } from "@/components/ui/button";
+import { inputStyle } from "@/components/ui/field";
+import { getFormat } from "@/lib/server-format";
+import { getClient } from "@/lib/session";
+import { filterTxns, monthOf, TXN_GROUPS } from "@/lib/transactions";
+import type { Quote, Txn } from "@/lib/types";
+export const metadata: Metadata = { title: "Transactions" };
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const [q, { client, db }, t, f] = await Promise.all([searchParams, getClient(), getTranslations(), getFormat()]);
+  const { data, error } = await db.rpc("transactions", { p_client_id: client.id }); if (error) throw new Error("transactions");
+  const all = data as Txn[]; const rows = filterTxns(all, q); const months = [...new Set(all.map((r) => monthOf(r.created_at)))];
+  const pubs = [...new Map(all.filter((r) => r.publication_id).map((r) => [r.publication_id!, f.ar ? r.publication_ar! : r.publication!])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
+  const query = new URLSearchParams(Object.entries(q).filter((e): e is [string, string] => !!e[1] && ["type", "pub", "from", "to"].includes(e[0]))).toString();
+  const field = "grid gap-1 text-xs text-muted [&>*]:text-ink"; const T = (k: string, v?: Record<string, string>) => t(`transactions.${k}`, v);
+  return <main className="grid gap-6"><div className="flex flex-wrap items-end gap-3"><div className="grid gap-1"><h1 className="text-2xl font-semibold">{T("title")}</h1><p className="text-muted">{T("lead")}</p></div>{all.length > 0 && <Button variant="soft" className="ms-auto" asChild><a href={`/api/transactions?${query}`}>{T("export")}</a></Button>}</div>
+    {all.length === 0 ? <Empty text={T("empty")} action={t("nav.quick.topup")} href="/top-up" /> : <>
+      <form className="card grid grid-cols-2 items-end gap-3 md:grid-cols-5"><label className={field}>{T("filterType")}<select name="type" defaultValue={q.type ?? ""} className={inputStyle}><option value="">{t("rate.all")}</option>{TXN_GROUPS.map((g) => <option key={g} value={g}>{T(`group.${g}`)}</option>)}</select></label><label className={field}>{T("publication")}<select name="pub" defaultValue={q.pub ?? ""} className={inputStyle}><option value="">{t("rate.all")}</option>{pubs.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select></label><label className={`${field} col-span-2 md:col-span-1`}>{T("from")}<input type="date" name="from" defaultValue={q.from} className={inputStyle} /></label><label className={`${field} col-span-2 md:col-span-1`}>{T("to")}<input type="date" name="to" defaultValue={q.to} className={inputStyle} /></label><Button className="max-md:col-span-2">{T("apply")}</Button></form>
+      {rows.length === 0 ? <Empty text={T("none")} action={t("rate.clear")} href="/transactions" /> : <section className="card p-2 md:p-6"><div className="hidden grid-cols-[110px_1fr_170px_170px] gap-4 px-2 pb-3 text-xs text-muted md:grid"><span>{T("csv.date")}</span><span>{T("csv.movement")}</span><span className="text-end">{T("csv.amount")}</span><span className="text-end">{T("csv.balance")}</span></div>
+        <ul className="divide-y divide-line">{rows.map((r) => { const hold = r.type === "hold" || r.type === "hold_release"; const priced = (r.type === "deduction" || r.type === "hold") && r.breakdown.items; return <li key={r.id} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 p-3 md:grid-cols-[110px_1fr_170px_170px] md:px-2">
+          <time className="text-xs text-muted max-md:order-3">{f.date(r.created_at)}</time><div className="min-w-0"><p className="font-medium">{T(`type.${r.type}`)}{r.publication && <span className="font-normal"> · {f.ar ? r.publication_ar : r.publication}</span>}</p>
+            {r.breakdown.cost_lowered && <p className="text-xs text-muted">{T("costLowered")}</p>}{r.reason && <p className="text-xs leading-relaxed text-muted">{t("placements.reason", { reason: r.reason })}</p>}{r.type === "deduction" && <p className="text-xs text-muted">{T("vatNote")}</p>}
+            {priced && r.breakdown.items!.length > 0 && <p className="mt-1 flex flex-wrap gap-1.5">{r.breakdown.items!.map((i) => <span key={i.kind} className="chip-accent">{i.kind === "volume" ? t("price.volume") : i.kind === "promo" ? i.label : f.ar ? i.label_ar : i.label} <bdi>−{f.pct(i.bp)} ({f.money(i.amount)})</bdi></span>)}</p>}{r.breakdown.capped && priced && <p className="mt-1 text-xs text-accent-ink">{t("price.capped", { raw: f.pct(r.breakdown.raw_bp!), cap: f.pct(r.breakdown.applied_bp!) })}</p>}
+            {r.type === "deduction" && <details><summary className="cursor-pointer py-1 text-xs text-muted">{t("placements.breakdown")}</summary><div className="mt-2 max-w-sm"><Breakdown q={r.breakdown as Quote} charged={-r.amount_fils} lowered={r.breakdown.cost_reduction ?? 0} /></div></details>}
+            {r.type === "topup_paid" && r.invoice_number && <a className="link inline-block py-1 text-xs" href={`/api/invoices/${r.topup_id}`}>{T("invoice", { n: r.invoice_number })}</a>}{r.type === "topup_refund" && r.credit_note && <a className="link inline-block py-1 text-xs" href={`/api/credit-notes/${r.topup_id}`}>{T("creditNote", { n: r.credit_note })}</a>}</div>
+          <Money fils={r.amount_fils} className={hold ? "text-end text-muted" : r.amount_fils > 0 ? "text-end font-semibold text-success" : "text-end font-semibold"} /><Money fils={r.balance_fils} className="text-end text-muted max-md:order-4 max-md:text-xs" /></li>; })}</ul><p className="p-3 text-xs text-muted">{T("holdsNote")}</p></section>}
+      <form action="/api/statement" className="card flex flex-wrap items-end gap-3"><label className={`${field} min-w-48`}>{T("statement")}<select name="month" className={inputStyle}>{months.map((m) => <option key={m} value={m}>{f.month(`${m}-15T00:00:00Z`)}</option>)}</select></label><Button variant="soft">{T("statementGet")}</Button></form></>}</main>;
+}

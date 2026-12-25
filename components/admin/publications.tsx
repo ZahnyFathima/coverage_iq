@@ -1,0 +1,23 @@
+"use client";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Checks, Select, Table, Text, useRun } from "@/components/admin/ui";
+import { Alert, Money } from "@/components/bits";
+import { Button } from "@/components/ui/button";
+import { Sheet } from "@/components/ui/sheet";
+import { savePublication } from "@/lib/actions/admin";
+import { parseAED, toDecimal } from "@/lib/money";
+import { PUB_TIERS, SECTORS, type Publication } from "@/lib/types";
+import en from "@/messages/en.json";
+const blank: Publication = { id: "", name: "", name_ar: "", tier: "digital", sectors: [], markets: ["UAE"], languages: ["en"], list_price_fils: 0, turnaround_days_min: 7, turnaround_days_max: 14, audience_monthly: null, audience_note: null, logo_url: null, active: true };
+export function Publications({ pubs }: { pubs: Publication[] }) {
+  const [e, setE] = useState<Publication | null>(null); const { run, busy } = useRun();
+  return <><div className="flex flex-wrap items-center gap-3"><h1 className="me-auto text-2xl font-semibold">Rate card</h1><Button onClick={() => setE(blank)}>Add publication</Button></div><p className="text-muted">Price changes apply to new requests only. Placements already requested keep their locked price.</p>{e && <Editor key={e.id} p={e} onClose={() => setE(null)} />}
+    <Table head={["Publication", "Type", "List price", "Turnaround", "Markets", "Languages", ""]}>{pubs.map((p) => <tr key={p.id} className={p.active ? "" : "text-muted"}><td><span className="font-medium">{p.name}</span>{!p.active && <span className="chip ms-2">Inactive</span>}<br /><span lang="ar" className="text-xs text-muted">{p.name_ar}</span></td><td>{en.pubTier[p.tier]}</td><td><Money fils={p.list_price_fils} /></td><td>{p.turnaround_days_min}–{p.turnaround_days_max} days</td><td>{p.markets.join(", ")}</td><td>{p.languages.join(", ").toUpperCase()}</td><td className="text-end whitespace-nowrap"><Button variant="ghost" onClick={() => setE(p)}>Edit</Button><Button variant="ghost" disabled={busy} onClick={() => run(() => savePublication({ ...clean(p), active: !p.active }), p.active ? `${p.name} is off the rate card.` : `${p.name} is back on the rate card.`)}>{p.active ? "Deactivate" : "Activate"}</Button></td></tr>)}</Table></>;
+}
+const clean = (p: Publication) => ({ ...p, id: p.id || undefined });
+function Editor({ p, onClose }: { p: Publication; onClose: () => void }) {
+  const [v, setV] = useState(p); const [price, setPrice] = useState(p.list_price_fils ? toDecimal(p.list_price_fils) : ""); const { error, busy, run } = useRun(); const set = (x: Partial<Publication>) => setV((o) => ({ ...o, ...x })); const num = (s: string) => (/^\d+$/.test(s) ? Number(s) : 0);
+  return <Sheet open wide onOpenChange={(o) => !o && onClose()} title={p.id ? `Edit ${p.name}` : "Add publication"}><form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); run(() => savePublication({ ...clean(v), list_price_fils: parseAED(price) ?? 0 }), () => { onClose(); toast.success("Rate card updated."); }); }}><div className="grid gap-4 sm:grid-cols-2"><Text label="Name" required value={v.name} onChange={(e) => set({ name: e.target.value })} /><Text label="Name in Arabic" required dir="rtl" value={v.name_ar} onChange={(e) => set({ name_ar: e.target.value })} /><Select label="Type" value={v.tier} onChange={(e) => set({ tier: e.target.value as "digital" })} options={PUB_TIERS.map((t) => [t, en.pubTier[t]])} /><Text label="List price (AED)" required inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /><Text label="Turnaround from (days)" type="number" min={1} value={v.turnaround_days_min} onChange={(e) => set({ turnaround_days_min: num(e.target.value) })} /><Text label="Turnaround to (days)" type="number" min={1} value={v.turnaround_days_max} onChange={(e) => set({ turnaround_days_max: num(e.target.value) })} /><Text label="Readers a month (estimate)" type="number" min={0} value={v.audience_monthly ?? ""} onChange={(e) => set({ audience_monthly: e.target.value ? num(e.target.value) : null })} /><Text label="Audience note" value={v.audience_note ?? ""} onChange={(e) => set({ audience_note: e.target.value || null })} /></div>
+    <Checks label="Sectors" value={v.sectors} onChange={(sectors) => set({ sectors })} options={SECTORS.map((s) => [s, en.sectors[s]])} /><Checks label="Markets" value={v.markets} onChange={(markets) => set({ markets })} options={[["UAE", "UAE"], ["KSA", "KSA"], ["GCC", "GCC"]]} /><Checks label="Languages" value={v.languages} onChange={(languages) => set({ languages })} options={[["en", "English"], ["ar", "Arabic"]]} />{error && <Alert>{error}</Alert>}<Button disabled={busy}>{busy ? "Saving…" : "Save"}</Button></form></Sheet>;
+}

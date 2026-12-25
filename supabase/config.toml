@@ -1,0 +1,57 @@
+project_id = "coverage-iq"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 5000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.seed]
+# Seeding goes through the app's own RPC functions: `pnpm db:seed`.
+enabled = false
+
+[inbucket]
+# Local inbox: every auth email lands at http://127.0.0.1:54324
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+file_size_limit = "2MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/**"]
+jwt_expiry = 3600
+enable_signup = true
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = true
+max_frequency = "1s"
+
+[auth.email.template.confirmation]
+subject = "Confirm your Coverage IQ account"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Reset your Coverage IQ password"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.magic_link]
+subject = "Your Coverage IQ sign-in link"
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.rate_limit]
+email_sent = 100
+sign_in_sign_ups = 60
+token_verifications = 60

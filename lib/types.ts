@@ -1,0 +1,22 @@
+import type { Named } from "@/lib/format";
+export type PubTier = "tier1" | "business" | "digital";
+export type Tier = "member" | "silver" | "gold" | "platinum";
+export type Publication = Named & { id: string; tier: PubTier; sectors: string[]; markets: string[]; languages: string[]; list_price_fils: number; turnaround_days_min: number; turnaround_days_max: number; audience_monthly: number | null; audience_note: string | null; logo_url: string | null; active: boolean };
+export type QuoteItem = { kind: "tier" | "volume" | "promo" | "offer"; bp: number; label: string | null; label_ar: string | null; amount: number };
+export type Quote = { list: number; charged: number; discount: number; raw_bp: number; applied_bp: number; cap_bp: number; capped: boolean; voucher: boolean; promo_error?: string | null; items: QuoteItem[] };
+export type LiveQuote = Quote & { available: number; after: number; shortfall: number; alternatives: (Named & { id: string; tier: PubTier; charged: number })[] };
+export type Status = "awaiting_funds" | "requested" | "pitching" | "secured" | "live" | "cancelled" | "declined";
+export type Placement = { id: string; client_id: string; publication_id: string; status: Status; list_price_fils: number; discount_breakdown: Quote; discount_fils: number; cost_reduction_fils: number; charged_fils: number; voucher_id: string | null; brief: string; live_url: string | null; screenshot_url: string | null; reach_estimate: number | null; requested_at: string | null; pitching_at: string | null; secured_at: string | null; live_at: string | null; cancelled_at: string | null; cancel_reason: string | null; refunded: boolean; cancellation_requested_at: string | null; cancellation_request_reason: string | null; created_at: string; publications: Named & { tier: PubTier }; clients?: { brand_name: string } };
+export type Voucher = { id: string; kind: "digital_feature" | "tier1_placement"; max_list_fils: number | null; granted_by_tier: Tier; status: "available" | "used" | "revoked"; expires_at: string | null };
+export type Offer = { id: string; title: string; title_ar: string; pub_tier: PubTier | null; language: string | null; value_bp: number; starts_at: string; ends_at: string; active: boolean };
+export type TopupQuote = { package: string; amount: number; bonus: number; bonus_bp: number; credit: number; vat: number; pay: number; promo_error: string | null };
+export type Txn = { id: string; seq: number; type: string; amount_fils: number; balance_fils: number; breakdown: Partial<Quote> & { cost_reduction?: number; cost_lowered?: boolean; returned?: boolean }; reason: string | null; created_at: string; placement_id: string | null; publication_id: string | null; publication: string | null; publication_ar: string | null; topup_id: string | null; package: string | null; invoice_number: string | null; credit_note: string | null };
+export type TierRule = { key: Tier; threshold_fils: number; discount_bp: number; digital_vouchers: number; digital_voucher_max_fils: number; tier1_quarterly: number; priority: boolean; account_lead: boolean; unlock: string; unlock_ar: string; summary: string; summary_ar: string };
+export type PublicRules = { version: number; packages: { key: "starter" | "growth" | "scale"; name: string; name_ar: string; amount_fils: number; bonus_bp: number }[]; custom_min_fils: number; custom_bands: { min_fils: number; bonus_bp: number }[]; vat_bp: number; deduction_cap_bp: number; volume: { bp: number; trigger_count: number }; tiers: TierRule[]; expiry: { months: number; grace_days: number; warning_days: number[] }; topup_refund_days: number };
+export type Nudge = { enabled: boolean; title: string; body: string; title_ar: string; body_ar: string };
+export type Rules = PublicRules & { margin_ceiling_bp: number; low_balance_fils: number; tier_almost: { within_fils: number; within_bp: number }; promo_expiring_hours: number; nudges: Record<string, Nudge> };
+export const TIERS: Tier[] = ["member", "silver", "gold", "platinum"];
+export const PUB_TIERS: PubTier[] = ["tier1", "business", "digital"];
+export const SECTORS = ["beauty", "fintech", "fnb", "retail", "real_estate", "tech", "lifestyle"] as const;
+/** Kinds people may tune. Live, refund and top-up messages are always sent. */
+export const TUNABLE_KINDS = ["placement_status", "placement_declined", "cancellation_rejected", "adjustment", "tier_almost", "tier_reached", "tier_lost", "low_balance", "awaiting_funds", "promo_expiring", "credit_expiring", "funds_now_cover"] as const;

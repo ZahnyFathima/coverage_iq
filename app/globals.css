@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-canvas: #E8E8E8; --color-dot: #C7C7C7; --color-shell: #F2F2F2; --color-surface: #FAFAFA; --color-surface-ink: #111111;
+  --color-ink: #0E0E0E; --color-line: #DADADA;
+  --color-muted: #5C5C5C;       /* spec value #8C8C8C fails WCAG AA on the canvas, so darkened */
+  --color-accent: #E8452C;
+  --color-accent-ink: #BE3019;  /* vermilion for small text and chips, passes AA with white */
+  --color-success: #17794A; --color-warning: #9A5410;
+  --radius-shell: 36px; --radius-card: 24px; --radius-tile: 20px;
+  --shadow-float: 0 1px 2px rgba(0,0,0,.04), 0 12px 32px rgba(0,0,0,.06);
+  --font-sans: var(--font-geist-sans), var(--font-arabic), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), var(--font-arabic), monospace;
+  --font-dot: var(--font-doto), var(--font-geist-mono), var(--font-arabic), monospace;
+}
+@layer base {
+  body { @apply bg-canvas text-ink font-sans text-sm antialiased; background-image: radial-gradient(var(--color-dot) 1.5px, transparent 1.5px); background-size: 20px 20px; }
+  h1, h2, h3 { @apply tracking-tight; }
+  input, select, textarea { min-width: 0; }
+  [dir="rtl"] { letter-spacing: 0; }
+  [dir="rtl"] body { font-family: var(--font-arabic), var(--font-geist-sans), sans-serif; }
+  [dir="rtl"] :is(h1, h2, h3) { letter-spacing: 0; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  button:not(:disabled), [role="button"] { cursor: pointer; }
+}
+@utility card { @apply rounded-card bg-surface shadow-float p-6; }
+@utility num { @apply font-mono tabular-nums whitespace-nowrap; [dir="rtl"] & { font-family: var(--font-geist-sans), var(--font-arabic), sans-serif; } }
+@utility dot { font-family: var(--font-dot); font-weight: 800; letter-spacing: -0.02em; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+@keyframes fade { from { opacity: 0 } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px) } }
+@utility chip { @apply inline-flex items-center gap-1 rounded-full bg-black/5 px-3 py-1 text-xs font-medium whitespace-nowrap; }
+@utility chip-accent { @apply inline-flex items-center gap-1 rounded-full bg-accent-ink px-3 py-1 text-xs font-medium whitespace-nowrap text-white; }
+@utility link { @apply font-medium underline underline-offset-4; }
