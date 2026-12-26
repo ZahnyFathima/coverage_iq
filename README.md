@@ -46,7 +46,7 @@ These are the starting values. The full rulebook is in [docs/BUSINESS_RULES.md](
 
 ## Try it
 
-There is no public deployment yet, so run it locally with the steps below.
+The live demo is at **https://coverage-iq.vercel.app**, with payments in Stripe test mode. You can also run it locally with the steps below.
 
 | Login | What it shows |
 |---|---|
@@ -56,7 +56,7 @@ There is no public deployment yet, so run it locally with the steps below.
 | `admin@coverageiq.test` | The Coverage IQ team |
 | `owner@coverageiq.test` | Same as admin, and can also change the margin ceiling |
 
-You choose the passwords, in `.env.local`. With Stripe test keys set, pay with card `4242 4242 4242 4242`, any future date and any CVC. The demo brands are invented.
+Ask the owner for the live demo passwords. Locally, you choose them in `.env.local`. To top up, pay with card `4242 4242 4242 4242`, any future date and any CVC. The demo brands are invented.
 
 ---
 
@@ -154,7 +154,7 @@ docker stop stripe-mock && pnpm db:seed
 
 ## Known limitations
 
-- It has not been deployed. Card top-ups have been checked end to end in a Stripe sandbox, but never with live payments. Automatic top-up and card refunds have not been run against Stripe itself.
+- Card top-ups have been checked end to end in a Stripe sandbox, but never with live payments. Automatic top-up and card refunds have not been run against Stripe itself.
 - Rate card prices, turnaround times and audience figures are placeholders, as are the seller name, address and tax number on invoices.
 - The VAT treatment needs an accountant's confirmation before launch.
 - The admin side is in English only.

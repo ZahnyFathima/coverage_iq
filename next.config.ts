@@ -17,7 +17,7 @@ const csp = [
 const config: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["@react-pdf/renderer"],
-  outputFileTracingIncludes: { "/**": ["./node_modules/@fontsource/ibm-plex-sans-arabic/files/*-{arabic,latin}-{400,600}-normal.woff"] },
+  outputFileTracingIncludes: { "/**": ["./node_modules/@fontsource/ibm-plex-sans-arabic/files/*-{arabic,latin}-{400,600}-normal.woff", "./node_modules/pdfkit/js/standard-fonts/**/*"] },
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   headers: async () => [{ source: "/(.*)", headers: [
     { key: "Content-Security-Policy", value: csp },

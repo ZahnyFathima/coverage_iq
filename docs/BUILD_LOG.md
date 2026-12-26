@@ -18,6 +18,8 @@ Built with Claude Code. Feeds the "AI build log" in the submission.
 - The "Confirming your payment" page could stay stuck after the payment was credited, because it asked for a refresh only once. It failed in one test run out of several, and the trace showed why. It now retries until the page changes.
 - The Arabic countdown read "223:36:21" instead of "2 days 23:36:21", and Arabic minus signs sat on the wrong side. Found by looking at screenshots.
 
+- Invoice PDFs worked locally but returned an error on Vercel. The build left out parts of the PDF library, which only showed up once the site was live. Reproduced by running the PDF code with only the files the build traces; fixed with `.npmrc` and `next.config.ts`.
+
 ## Checks on the tests themselves
 - The integration suite passed first time, so two rules were broken on purpose. Spending paid credit before bonus failed 3 tests; removing the wallet lock failed the concurrency test.
 
