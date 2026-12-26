@@ -13,12 +13,12 @@ const QUICK = [["request", "/rate-card", Newspaper], ["topup", "/top-up", Plus],
 
 export function TopNav() {
   const t = useTranslations("nav"); const path = usePathname();
-  return <nav aria-label={t("main")} className="order-last hidden w-full gap-2 md:flex lg:order-none lg:mx-auto lg:w-auto">{MAIN.map(([k]) => <Link key={k} href={`/${k}`} aria-current={path === `/${k}` ? "page" : undefined} className={cn("pill px-4 xl:px-5", path === `/${k}` && "border-ink bg-surface-ink text-white hover:bg-surface-ink")}>{t(k)}</Link>)}</nav>;
+  return <nav aria-label={t("main")} className="order-last hidden w-full gap-2 md:flex lg:order-none lg:mx-auto lg:w-auto">{MAIN.map(([k]) => <Link key={k} href={`/${k}`} aria-current={path === `/${k}` ? "page" : undefined} className={cn("pill px-4 xl:px-5", path === `/${k}` && "bg-surface-ink text-white hover:bg-surface-ink")}>{t(k)}</Link>)}</nav>;
 }
 export function MobileTabs() {
   const t = useTranslations("nav"); const path = usePathname();
   return (
-    <nav aria-label={t("main")} className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label={t("main")} className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 bg-surface shadow-[0_-4px_20px_rgba(10,20,50,.05)] pb-[env(safe-area-inset-bottom)] md:hidden">
       {MAIN.map(([k, I]) => <Link key={k} href={`/${k}`} aria-current={path === `/${k}` ? "page" : undefined} className={cn("grid min-h-14 content-center justify-items-center gap-1 text-[11px] text-muted", path === `/${k}` && "font-semibold text-ink")}><I className="size-5" strokeWidth={path === `/${k}` ? 2.25 : 1.75} />{t(`short.${k}`)}</Link>)}
     </nav>
   );

@@ -2,7 +2,7 @@ import { cloneElement, isValidElement } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 const styles = cva("inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-50", {
-  variants: { variant: { ink: "bg-surface-ink text-white hover:bg-black", soft: "border border-ink/20 bg-white/60 hover:bg-white", ghost: "hover:bg-black/5", danger: "bg-danger text-white" } },
+  variants: { variant: { ink: "bg-surface-ink text-white hover:bg-black", soft: "pop bg-white/80 hover:bg-white", ghost: "hover:bg-black/5", danger: "bg-danger text-white" } },
   defaultVariants: { variant: "ink" },
 });
 /** `asChild` styles the link inside directly. A Slot would run in the browser and could start before a server-rendered link has arrived. */

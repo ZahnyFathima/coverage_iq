@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 export function AutoRefresh({ on }: { on: boolean }) {
   const router = useRouter();
   // Once a check has finished, a refresh should replace this page. If it hasn't after two tries, load the page again.
-  useEffect(() => { if (!on) return; let n = 0; let done = 0; const i0 = setInterval(async () => { if (document.hidden) return; try { const r = await fetch("/api/checking", { cache: "no-store" }); if (r.ok && !(await r.json()).checking && ++done > 2) { document.cookie = "nointro=1; path=/; max-age=15; samesite=lax"; location.reload(); } } catch { /* next time */ } }, 3000); const i = setInterval(() => { if (++n > 60) clearInterval(i); else if (!document.hidden) router.refresh(); }, 3000); return () => { clearInterval(i); clearInterval(i0); }; }, [on, router]);
+  useEffect(() => { if (!on) return; let n = 0; let done = 0; const i0 = setInterval(async () => { if (document.hidden) return; try { const r = await fetch("/api/checking", { cache: "no-store" }); if (r.ok && !(await r.json()).checking && ++done === 3) { clearInterval(i); clearInterval(i0); document.cookie = "nointro=1; path=/; max-age=15; samesite=lax"; location.reload(); } } catch { /* next time */ } }, 3000); const i = setInterval(() => { if (++n > 60) clearInterval(i); else if (!document.hidden) router.refresh(); }, 3000); return () => { clearInterval(i); clearInterval(i0); }; }, [on, router]);
   return null;
 }
 const ICON = { met: Check, not_met: X, unclear: CircleHelp };

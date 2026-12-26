@@ -12,7 +12,7 @@ export function BrandForm({ initial }: { initial?: BrandValues }) {
   const [state, action, busy] = useActionState(createBrand, null); const v = (state?.fields ?? initial ?? {}) as Record<string, string | undefined>;
   return (
     <form action={action} className={initial ? "grid gap-5" : "card grid gap-5"}>
-      {initial ? <input type="hidden" name="mode" value="edit" /> : <div className="grid gap-1"><h1 className="text-4xl font-medium tracking-tight md:text-5xl">{t("title")}</h1><p className="text-muted">{t("lead")}</p></div>}
+      {initial ? <input type="hidden" name="mode" value="edit" /> : <div className="grid gap-1"><h1 className="title text-4xl md:text-5xl">{t("title")}</h1><p className="text-muted">{t("lead")}</p></div>}
       {state?.sent && <p role="status" className="rounded-2xl bg-success/10 px-4 py-3 text-success">{t("saved")}</p>}
       {state?.error && <p role="alert" className="rounded-2xl bg-danger/10 px-4 py-3 text-danger">{te(state.error)}</p>}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -22,7 +22,7 @@ export function BrandForm({ initial }: { initial?: BrandValues }) {
       <label className="grid gap-1.5"><span className="font-medium">{t("sector")}</span>
         <select name="sector" required key={v.sector} defaultValue={v.sector ?? ""} className={inputStyle}><option value="" disabled>{t("chooseSector")}</option>{SECTORS.map((s) => <option key={s} value={s}>{ts(s)}</option>)}</select></label>
       <fieldset className="grid gap-2"><legend className="mb-1.5 font-medium">{t("markets")}</legend><div className="flex flex-wrap gap-2">
-        {(["UAE", "KSA", "GCC"] as const).map((m) => <label key={m} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line bg-white px-4 has-checked:border-ink has-checked:bg-surface-ink has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"><input type="checkbox" name="market" value={m} defaultChecked={initial ? initial.market.includes(m) : m === "UAE"} className="sr-only" />{t(`market.${m}`)}</label>)}
+        {(["UAE", "KSA", "GCC"] as const).map((m) => <label key={m} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full pop bg-white px-4 has-checked:bg-surface-ink has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"><input type="checkbox" name="market" value={m} defaultChecked={initial ? initial.market.includes(m) : m === "UAE"} className="sr-only" />{t(`market.${m}`)}</label>)}
       </div></fieldset>
       <Field label={t("logo")} name="logo" type="file" accept="image/png,image/jpeg,image/webp" hint={t("logoHint")} className="[&_input]:py-2.5" />
       <Field label={t("address")} name="billing_address" hint={t("invoiceHint")} defaultValue={v.billing_address} />

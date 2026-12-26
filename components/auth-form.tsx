@@ -18,14 +18,14 @@ function Form({ mode, setMode, next, problem }: { mode: Mode; setMode: (m: Mode)
   const t = useTranslations("auth"); const te = useTranslations("errors");
   const [state, action, busy] = useActionState(actions[mode], null);
   if (state?.sent) return (
-    <section className="card grid gap-3" role="status"><h1 className="text-4xl font-medium tracking-tight md:text-5xl">{t("checkEmail")}</h1>
+    <section className="card grid gap-3" role="status"><h1 className="title text-4xl md:text-5xl">{t("checkEmail")}</h1>
       <p className="text-muted">{t(`sent.${mode as "signup" | "reset" | "magic"}`, { email: state.sent })}</p>
       <Link href="/sign-in" className="font-medium underline underline-offset-4">{t("backToSignIn")}</Link></section>
   );
   const error = state?.error ? te(state.error) : problem ? te("link_invalid") : null;
   return (
     <section className="card grid gap-5">
-      <div className="grid gap-1"><h1 className="text-4xl font-medium tracking-tight md:text-5xl">{t(`title.${mode}`)}</h1><p className="text-muted">{t(`lead.${mode}`)}</p></div>
+      <div className="grid gap-1"><h1 className="title text-4xl md:text-5xl">{t(`title.${mode}`)}</h1><p className="text-muted">{t(`lead.${mode}`)}</p></div>
       {error && <p role="alert" className="rounded-2xl bg-danger/10 px-4 py-3 text-danger">{error}</p>}
       <form action={action} className="grid gap-4">
         {next && <input type="hidden" name="next" value={next} />}

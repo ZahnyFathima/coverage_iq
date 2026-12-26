@@ -6,7 +6,7 @@
   --color-accent: #0047F1; --color-accent-ink: #003BC9;
   --color-danger: #B93815; --color-success: #17794A; --color-warning: #9A5410;
   --radius-shell: 40px; --radius-card: 32px; --radius-tile: 24px;
-  --shadow-float: 0 1px 2px rgba(10,20,50,.03), 0 14px 40px rgba(10,20,50,.06);
+  --shadow-float: 0 1px 1px rgba(10,20,50,.03), 0 3px 8px rgba(10,20,50,.03), 0 16px 40px rgba(10,20,50,.05);
 }
 @theme inline { --font-sans: var(--font-urbanist), var(--font-arabic), system-ui, sans-serif; }
 @layer base {
@@ -22,7 +22,11 @@
 }
 @utility card { @apply rounded-card bg-surface shadow-float p-6; }
 @utility num { @apply tabular-nums whitespace-nowrap; }
-@utility dot { font-weight: 600; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+/* The poster's lettering, for page titles and big numbers. Arabic keeps its own bold face. */
+@utility dot { font-family: var(--font-anton), var(--font-arabic), sans-serif; font-weight: 400; letter-spacing: .005em; font-variant-numeric: tabular-nums; [dir="rtl"] & { font-family: var(--font-arabic), var(--font-urbanist), sans-serif; font-weight: 700; } }
+@utility title { font-family: var(--font-anton), var(--font-arabic), sans-serif; font-weight: 400; letter-spacing: .005em; line-height: 1.08; text-transform: uppercase; [dir="rtl"] & { font-family: var(--font-arabic), sans-serif; font-weight: 700; line-height: 1.3; } }
+/* A very small lift in place of an outline: light on the top edge, soft shade below. */
+@utility pop { box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 1px 1px rgba(10,20,50,.05), 0 3px 8px rgba(10,20,50,.045), 0 12px 28px rgba(10,20,50,.035); }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 @keyframes fade { from { opacity: 0 } }
 @keyframes rise { from { opacity: 0; transform: translateY(16px) } }
@@ -30,12 +34,12 @@
 @utility chip-accent { @apply inline-flex items-center gap-1 rounded-full bg-accent-ink px-3 py-1 text-xs font-medium whitespace-nowrap text-white; }
 @utility link { @apply font-medium underline underline-offset-4; }
 
-@utility pill { @apply inline-flex min-h-11 items-center gap-2 rounded-full border border-ink/20 bg-white/45 px-5 font-medium whitespace-nowrap backdrop-blur-md transition hover:bg-white; }
-@utility round { @apply grid size-11 shrink-0 place-items-center rounded-full border border-ink/20 bg-white/45 backdrop-blur-md transition hover:bg-white; }
+@utility pill { @apply inline-flex min-h-11 items-center gap-2 pop rounded-full bg-white/75 px-5 font-medium whitespace-nowrap backdrop-blur-md transition hover:bg-white; }
+@utility round { @apply grid size-11 shrink-0 place-items-center pop rounded-full bg-white/75 backdrop-blur-md transition hover:bg-white; }
 
 /* Blue background. The shader in components/ombre.tsx covers this gradient where it can run. */
 .ombre-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.ombre-bg::before { content: ""; position: absolute; inset: -20%; filter: blur(50px); animation: drift 16s ease-in-out infinite alternate; background: radial-gradient(18% 24% at 53% 18%, #08123D, transparent), radial-gradient(20% 34% at 56% 34%, #0047F1, transparent), radial-gradient(24% 34% at 62% 66%, #2F7BFF, transparent), radial-gradient(40% 60% at 57% 50%, #A9D6FF, transparent); }
+.ombre-bg::before { content: ""; position: absolute; inset: -20%; filter: blur(50px); animation: drift 16s ease-in-out infinite alternate; background: radial-gradient(18% 24% at 63% 18%, #050B2E, transparent), radial-gradient(14% 30% at 69% 40%, #6FE0FF, transparent), radial-gradient(20% 34% at 64% 34%, #0047F1, transparent), radial-gradient(22% 32% at 69% 68%, #1B5BFF, transparent), radial-gradient(40% 60% at 65% 50%, #A9DCFF, transparent); }
 [dir="rtl"] .ombre-bg::before { scale: -1 1; }
 @keyframes drift { from { transform: translate3d(-3%,-2%,0) rotate(-3deg); } to { transform: translate3d(4%,3%,0) rotate(5deg) scale(1.08); } }
 /* Blue tiles. */
