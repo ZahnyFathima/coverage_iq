@@ -249,7 +249,7 @@ describe("concurrency", () => {
     } finally {
       await s.query("set session_replication_role = replica");
       await s.query("delete from lot_movements where lot_id in (select id from credit_lots where client_id=$1)", [id]);
-      for (const x of ["holds", "ledger_entries", "credit_lots", "placements", "notifications", "audit_log"]) await s.query(`delete from ${x} where client_id=$1`, [id]);
+      for (const x of ["brief_items", "holds", "ledger_entries", "credit_lots", "placements", "notifications", "audit_log"]) await s.query(`delete from ${x} where client_id=$1`, [id]);
       await s.query("delete from clients where id=$1", [id]); await s.query("delete from publications where id=$1", [pub]);
       await Promise.all([s, a, b].map((x) => x.end()));
     }
