@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Bell, LogOut, Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { FormatProvider } from "@/components/format-provider";
+import { Intro } from "@/components/intro/intro";
 import { LanguageToggle } from "@/components/language-toggle";
 import { MobileTabs, QuickActions, Rail } from "@/components/shell/nav";
 import { signOut } from "@/lib/auth-actions";
@@ -22,7 +24,8 @@ export default async function ClientLayout({ children }: { children: React.React
   return (
     <FormatProvider digits={profile.digits}>
       <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-3">{t("nav.skip")}</a>
-      <div className="min-h-dvh md:p-6"><div className="mx-auto flex max-w-[1480px] gap-6 p-4 pb-36 md:min-h-[calc(100dvh-3rem)] md:rounded-shell md:bg-shell/80 md:p-6 md:shadow-float">
+      <Intro play={!(await cookies()).has("intro")} />
+      <div className="app-shell min-h-dvh md:p-6"><div className="mx-auto flex max-w-[1480px] gap-6 p-4 pb-36 md:min-h-[calc(100dvh-3rem)] md:rounded-shell md:bg-shell/80 md:p-6 md:shadow-float">
         <Rail unread={count} initials={initials(profile.full_name)} />
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="mb-6 flex items-center gap-2 md:mb-8">

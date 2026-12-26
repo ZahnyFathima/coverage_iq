@@ -1,5 +1,5 @@
 "use server";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
@@ -73,6 +73,7 @@ export async function updatePassword(_: FormState, f: FormData): Promise<FormSta
 export async function signOut() {
   await headers();
   await (await supabaseServer()).auth.signOut({ scope: "local" });
+  (await cookies()).delete("intro"); // the next sign-in gets the opening again
   redirect("/sign-in");
 }
 

@@ -179,6 +179,7 @@
     "d": "d",
     "seeAll": "See all"
   },
+  "intro": { "skip": "Skip intro" },
   "nav": {
     "main": "Main",
     "skip": "Skip to content",
