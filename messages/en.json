@@ -134,7 +134,15 @@
       "body": "Tell us the other names the press uses for your brand, your website and your competitors. We use them to verify every article.",
       "add": "Add details",
       "later": "Not now"
-    }
+    },
+    "attention": "Needs your attention",
+    "attReview": "We're checking a detail in your {name} story. Nothing has been deducted.",
+    "attFunds": "{name} is waiting for credit.",
+    "attIssue": "An article under guarantee changed. We're getting it fixed.",
+    "inProgress": "In progress",
+    "guaranteeShort": "Under guarantee",
+    "newNotes": "New notifications",
+    "seeRewards": "See all rewards"
   },
   "errors": {
     "bad_login": "That email and password don't match. Try again, or reset your password.",
@@ -350,7 +358,9 @@
       "audience": "Audience",
       "language": "Language",
       "market": "Market"
-    }
+    },
+    "more": "Price and saved",
+    "count": "{n, plural, one {# publication} other {# publications}}"
   },
   "request": {
     "lead": "Tell us the story. We'll take it to the editors.",
@@ -415,7 +425,10 @@
     "askSent": "Sent. We'll reply soon.",
     "cancelYes": "Yes, cancel it",
     "cancelled": "Cancelled",
-    "keep": "Keep it"
+    "keep": "Keep it",
+    "list": "Your stories",
+    "now": "In progress",
+    "liveGroup": "Live"
   },
   "transactions": {
     "title": "Transactions",
@@ -470,7 +483,10 @@
       "reason": "Reason",
       "verified": "Verified",
       "receipt": "Receipt link"
-    }
+    },
+    "inTotal": "Credit added",
+    "outTotal": "Credit used",
+    "downloads": "Downloads"
   },
   "perks": {
     "standard": "Standard rate card",
@@ -511,7 +527,8 @@
     "check": "Check",
     "codePlacement": "{code} takes {pct} off a placement. Enter it when you request one.",
     "codeTopup": "{code} adds {pct} bonus credit. Enter it when you top up.",
-    "onlyFor": "Only for: {list}."
+    "onlyFor": "Only for: {list}.",
+    "ladder": "All tiers"
   },
   "notifications": {
     "title": "Notifications",

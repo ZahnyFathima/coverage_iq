@@ -23,13 +23,15 @@ export function MobileTabs() {
     </nav>
   );
 }
+/** Quick actions, shown once at the top of the wallet. On a phone they are behind the round button instead. */
+export function QuickRow({ first }: { first?: string }) {
+  const t = useTranslations("nav"); const order = [QUICK[1], QUICK[0], QUICK[2], QUICK[3]];
+  return <div className="flex flex-wrap gap-2">{order.map(([k, href, I], i) => <Link key={k} href={href} className={cn("pill px-4 text-sm", i === 0 && "bg-surface-ink text-white hover:bg-black", i > 1 && "max-md:hidden")}><I className="size-4" />{i === 0 && first ? first : t(`quick.${k}`)}</Link>)}</div>;
+}
 export function QuickActions({ ask }: { ask: boolean }) {
   const t = useTranslations("nav"); const [open, setOpen] = useState(false);
   return (<>
-    <div className="pointer-events-none sticky bottom-6 z-30 mt-10 hidden justify-center md:flex"><div className="pointer-events-auto flex items-center gap-1 rounded-full bg-surface p-1.5 shadow-float">
-      {QUICK.map(([k, href, I]) => <Link key={k} href={href} className="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-3 font-medium hover:bg-black/5 lg:px-4"><I className="size-4" />{t(`quick.${k}`)}</Link>)}
-      {ask && <button type="button" onClick={openAssistant} aria-keyshortcuts="Control+K Meta+K" className="flex min-h-11 items-center gap-2 rounded-full px-3 font-medium hover:bg-black/5 lg:px-4"><MessageCircle className="size-4" />{t("quick.ask")}</button>}
-      <Link href="/top-up" aria-label={t("quick.topup")} className="grid size-11 place-items-center rounded-full bg-surface-ink text-white"><Plus className="size-5" /></Link></div></div>
+    {ask && <button type="button" onClick={openAssistant} aria-keyshortcuts="Control+K Meta+K" className="fixed end-6 bottom-6 z-30 hidden min-h-12 items-center gap-2 rounded-full bg-surface-ink px-5 font-medium text-white shadow-float transition hover:-translate-y-0.5 md:flex"><MessageCircle className="size-4" />{t("quick.ask")}</button>}
     <button type="button" onClick={() => setOpen(true)} aria-label={t("quickActions")} className="fixed end-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-full bg-surface-ink text-white shadow-float md:hidden"><Plus className="size-6" /></button>
     <Sheet open={open} onOpenChange={setOpen} title={t("quickActions")}><div className="grid gap-1">{ask && <button type="button" onClick={() => { setOpen(false); openAssistant(); }} className="flex min-h-12 items-center gap-3 rounded-2xl px-3 font-medium hover:bg-black/5"><MessageCircle className="size-5" />{t("quick.ask")}</button>}
       {[...QUICK.map(([k, href, I]) => [t(`quick.${k}`), href, I] as const), [t("settings"), "/settings", Settings] as const].map(([label, href, I]) => <Link key={href} href={href} onClick={() => setOpen(false)} className="flex min-h-12 items-center gap-3 rounded-2xl px-3 font-medium hover:bg-black/5"><I className="size-5" />{label}</Link>)}</div></Sheet>

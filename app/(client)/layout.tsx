@@ -41,7 +41,7 @@ export default async function ClientLayout({ children }: { children: React.React
               <form action={signOut}><button aria-label={t("auth.signOut")} title={t("auth.signOut")} className="round"><LogOut className="size-4 rtl:-scale-x-100" /></button></form>
             </div>
           </header>
-          <div id="content" className="flex flex-1 flex-col *:flex-1">{children}</div>
+          <div id="content" className="flex flex-1 flex-col *:flex-1 *:content-start">{children}</div>
           <QuickActions ask={rules.features.assistant} />
           <footer className="mt-6 text-center text-xs text-muted"><Link href="/how-it-works" className="inline-block py-3 underline underline-offset-4">{t("nav.how")}</Link></footer>
       </div></div>
