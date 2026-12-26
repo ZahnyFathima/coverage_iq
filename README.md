@@ -199,7 +199,7 @@ docker stop stripe-mock && pnpm db:seed
 3. **Vercel.** Import the repository and add the variables from `.env.online`, except `SUPABASE_DB_URL` and the `SEED_*` passwords, which the website doesn't use. Set `APP_URL` to the site's address and redeploy.
 4. **Stripe.** Add a webhook endpoint at `<APP_URL>/api/stripe/webhook`, put its secret in `STRIPE_WEBHOOK_SECRET` and redeploy. The handled events are listed in `app/api/stripe/webhook/route.ts`.
 5. **Auth emails.** In Supabase, set the Site URL to `APP_URL`. Supabase's built-in email only reaches your own team, so connect an email provider (custom SMTP) and paste in the templates from `supabase/templates`. Until then, a demo can switch off "Confirm email". Don't launch that way: people could sign up with an address that isn't theirs.
-6. **AI.** Add `AI_API_KEY` to Vercel and redeploy.
+6. **AI.** Add `AI_API_KEY` to Vercel and redeploy. An OpenRouter account also needs credit: with too little, checks wait for a person and the assistant says it is offline.
 
 `vercel.json` runs credit expiry, reminders and article checks once a day, because Vercel's free plan rejects anything more frequent. An article is also checked as soon as its link is added, or when an admin presses **Check now**. Reminders also run after every wallet change. On a paid plan, set `nudges` to `0 * * * *`, `watchdog` to `0 */6 * * *` and `run-jobs` to `* * * * *`. The guarantee is designed for a check every 6 hours in the first two days.
 

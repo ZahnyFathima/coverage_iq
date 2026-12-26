@@ -58,7 +58,7 @@ export async function POST(req: Request) {
           messages: [...past.map((m) => ({ role: m.role, content: m.content || "(showed a card)" })), { role: "user" as const, content: body.data.message }],
           run: async (name, input) => { send({ t: "tool", name }); const r = await runTool(tools, ctx, name, input); console.info("assistant tool", JSON.stringify({ user: u.user.id, name, args: r.args, ok: !r.error })); calls.push({ name, args: r.args, card: r.card }); if (r.card) send({ t: "card", card: r.card }); if (text && !text.endsWith("\n")) { text += "\n"; send({ t: "text", v: "\n" }); } return r; } });
         cost = usage.cost; if (!text && !calls.length) throw new Error("empty answer");
-      } catch (e) { if (!stop.signal.aborted) { console.error("Assistant failed", e); send({ t: "error", code: "failed" }); } }
+      } catch (e) { if (!stop.signal.aborted) { console.error("Assistant failed", e); const status = (e as { status?: number }).status; send({ t: "error", code: status === 401 || status === 402 ? "offline" : "failed" }); /* a bad key or no credit left won't pass on a second try */ } }
       if (text || calls.length) { const r = await service.from("assistant_messages").insert({ conversation_id: conversation, role: "assistant", content: text.trim(), tool_calls: calls, cost_usd: cost }); if (r.error) console.error(r.error); }
       send({ t: "done" }); try { ctl.close(); } catch { /* already closed */ }
     },

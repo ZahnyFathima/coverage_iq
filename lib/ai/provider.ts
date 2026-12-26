@@ -45,17 +45,19 @@ function anthropic(key: string, model: string): Provider {
 /** OpenAI, and anything that speaks its format, such as OpenRouter. */
 function openai(key: string, model: string, baseURL?: string): Provider {
   const c = new OpenAI({ apiKey: key, baseURL, timeout: 90_000 });
+  // Without a limit, OpenRouter sets aside credit for the longest possible answer and refuses small balances. OpenAI itself uses the newer name.
+  const limit = (n: number) => (baseURL ? { max_tokens: n } : { max_completion_tokens: n });
   const tally = (u: OpenAI.CompletionUsage | null | undefined): Usage => { const i = u?.prompt_tokens ?? 0, o = u?.completion_tokens ?? 0, billed = (u as { cost?: number } | null | undefined)?.cost; return { in: i, out: o, cost: typeof billed === "number" ? billed : cost(model, i, o) }; };
   return { model,
     async generateStructured({ system, user, schema, name }) {
-      const m = await c.chat.completions.create({ model, messages: [{ role: "system", content: system }, { role: "user", content: user }], response_format: { type: "json_schema", json_schema: { name, schema, strict: true } } });
+      const m = await c.chat.completions.create({ model, ...limit(8000), messages: [{ role: "system", content: system }, { role: "user", content: user }], response_format: { type: "json_schema", json_schema: { name, schema, strict: true } } });
       const ch = m.choices[0]; if (!ch?.message.content || ch.finish_reason !== "stop") throw new Error(`no usable output: ${ch?.finish_reason}`);
       return { json: JSON.parse(ch.message.content), usage: tally(m.usage) };
     },
     async chat({ system, messages, tools, run, onText, signal }) {
       const list: OpenAI.ChatCompletionMessageParam[] = [{ role: "system", content: system }, ...messages]; const total: Usage = { in: 0, out: 0, cost: 0 };
       for (let r = 0; r < ROUNDS; r++) {
-        const s = await c.chat.completions.create({ model, messages: list, stream: true, stream_options: { include_usage: true }, tools: tools.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.schema } })) }, { signal });
+        const s = await c.chat.completions.create({ model, ...limit(4000), messages: list, stream: true, stream_options: { include_usage: true }, tools: tools.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.schema } })) }, { signal });
         let text = "", why: string | null = null; const calls: { id: string; name: string; args: string }[] = [];
         for await (const x of s) {
           if (x.usage) { const u = tally(x.usage); total.in += u.in; total.out += u.out; total.cost += u.cost; }
