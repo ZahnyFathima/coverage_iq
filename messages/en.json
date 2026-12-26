@@ -582,7 +582,20 @@
     "packages": "Three ways to start",
     "vat": "Or any amount from {min}. Prices exclude {pct} VAT.",
     "tiers": "Coverage earns rewards",
-    "close": "Your next headline starts here."
+    "close": "Your next headline starts here.",
+    "features": "What happens after you book",
+    "match": {
+      "t": "Checked before you pay",
+      "b": "We compare the published article with your brief and show you a receipt that quotes it. Your credit is only deducted once it matches."
+    },
+    "guarantee": {
+      "t": "Guaranteed for {days} days",
+      "b": "We keep checking that your article is still live. If a problem isn't put right within {restore} working days, the full charge returns to your wallet."
+    },
+    "ask": {
+      "t": "Ask your wallet anything",
+      "b": "Ask why you were charged, what your balance can buy or how to reach the next tier. The assistant never spends your credit."
+    }
   },
   "how": {
     "title": "How your wallet works",

@@ -29,7 +29,7 @@ export function PlacementCard({ p, lead, c = NONE }: { p: Placement; lead: strin
         // eslint-disable-next-line @next/next/no-img-element
         <img src={p.screenshot_url} alt={t("screenshot", { name: f.name(p.publications) })} loading="lazy" className="max-h-64 w-full rounded-tile object-cover object-top" />)}
       {p.reach_estimate !== null && p.status === "live" && <p className="text-xs text-muted">{t("reach", { n: f.int(p.reach_estimate) })}</p>}
-      <details><summary className="cursor-pointer py-1 text-xs text-muted">{t("breakdown")}</summary><div className="mt-3 rounded-tile bg-white p-4"><Breakdown q={p.discount_breakdown} charged={p.charged_fils} lowered={p.cost_reduction_fils} /></div></details>
+      <details><summary className="cursor-pointer py-1 text-xs text-muted">{t("breakdown")}</summary><div className="mt-3 rounded-tile bg-shell p-4"><Breakdown q={p.discount_breakdown} charged={p.charged_fils} lowered={p.cost_reduction_fils} /></div></details>
       {!ask && error}
       <div className="flex flex-wrap gap-2 empty:hidden">{p.live_url && p.status === "live" && <Button asChild><a href={p.live_url} target="_blank" rel="noopener noreferrer">{t("open")} <ExternalLink className="size-4" /></a></Button>}
         {p.status === "awaiting_funds" && <Button disabled={busy} onClick={() => run(() => confirmAwaiting(p.id), t("confirmed"))}>{t("confirm")}</Button>}{(p.status === "requested" || p.status === "awaiting_funds") && <Button variant="soft" onClick={() => setAsk("cancel")}>{t("cancel")}</Button>}{(p.status === "pitching" || p.status === "secured") && !p.cancellation_requested_at && <Button variant="soft" onClick={() => setAsk("request")}>{t("askCancel")}</Button>}</div>

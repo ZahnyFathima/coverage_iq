@@ -2,32 +2,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeftRight, Bell, Download, Gift, LayoutGrid, MessageCircle, Newspaper, Plus, Settings, Ticket, Wallet } from "lucide-react";
+import { ArrowLeftRight, Download, Gift, LayoutGrid, MessageCircle, Newspaper, Plus, Settings, Ticket, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { openAssistant } from "@/components/assistant/panel";
-import { Mark } from "@/components/logo";
 import { Sheet } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 const MAIN = [["wallet", Wallet], ["rate-card", LayoutGrid], ["placements", Newspaper], ["transactions", ArrowLeftRight], ["rewards", Gift]] as const;
 const QUICK = [["request", "/rate-card", Newspaper], ["topup", "/top-up", Plus], ["export", "/transactions", Download], ["promo", "/rewards#promo", Ticket]] as const;
 
-export function Rail({ unread, initials }: { unread: number; initials: string }) {
+export function TopNav() {
   const t = useTranslations("nav"); const path = usePathname();
-  const item = (key: string, Icon: typeof Bell, badge = 0) => (
-    <Link key={key} href={`/${key}`} aria-label={badge ? `${t(key)} (${badge})` : t(key)} aria-current={path === `/${key}` ? "page" : undefined} className={cn("group relative grid size-11 place-items-center rounded-2xl hover:bg-black/5", path === `/${key}` && "bg-black/8")}>
-      <Icon className="size-5" strokeWidth={1.75} />
-      {badge > 0 && <span className="absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-accent-ink px-1 text-[11px] font-semibold text-white">{badge > 99 ? "99+" : badge}</span>}
-      <span aria-hidden className="pointer-events-none absolute start-full z-20 ms-3 rounded-full bg-surface-ink px-3 py-1.5 text-xs whitespace-nowrap text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">{t(key)}</span>
-    </Link>
-  );
-  return (
-    <nav aria-label={t("main")} className="sticky top-12 z-20 hidden h-fit w-16 shrink-0 justify-items-center gap-2 rounded-full bg-surface py-3 shadow-float md:grid">
-      <Link href="/wallet" aria-label="Coverage IQ"><Mark /></Link>
-      <span title={t("you")} className="my-1 grid size-10 place-items-center rounded-full bg-accent/15 text-xs font-semibold text-accent-ink">{initials}</span>
-      {MAIN.map(([k, I]) => item(k, I))}{item("notifications", Bell, unread)}{item("settings", Settings)}
-    </nav>
-  );
+  return <nav aria-label={t("main")} className="order-last hidden w-full gap-2 md:flex lg:order-none lg:mx-auto lg:w-auto">{MAIN.map(([k]) => <Link key={k} href={`/${k}`} aria-current={path === `/${k}` ? "page" : undefined} className={cn("pill px-4 xl:px-5", path === `/${k}` && "border-ink bg-surface-ink text-white hover:bg-surface-ink")}>{t(k)}</Link>)}</nav>;
 }
 export function MobileTabs() {
   const t = useTranslations("nav"); const path = usePathname();

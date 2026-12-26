@@ -73,7 +73,7 @@ function openai(key: string, model: string, baseURL?: string): Provider {
 /** Null when no key is set: checks then go to a person, and the assistant says it's offline. */
 export function provider(): Provider | null {
   const key = process.env.AI_API_KEY?.trim(); if (!key) return null;
-  const who = process.env.AI_PROVIDER?.trim() || (key.startsWith("sk-or-") ? "openrouter" : key.startsWith("sk-ant-") ? "anthropic" : "openai"); const model = process.env.AI_MODEL?.trim();
+  const who = process.env.AI_PROVIDER?.trim() || (key.startsWith("sk-or-") ? "openrouter" : key.startsWith("sk-ant-") ? "anthropic" : "openai"); const model = process.env.AI_MODEL?.trim() || (who === "openrouter" ? "anthropic/claude-opus-5.6" : undefined);
   if (who === "anthropic") return anthropic(key, model || "claude-opus-5-6");
   if (!model) { console.error("AI_MODEL is needed for", who); return null; }
   return openai(key, model, process.env.AI_BASE_URL || (who === "openrouter" ? "https://openrouter.ai/api/v1" : undefined));

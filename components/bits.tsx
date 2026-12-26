@@ -13,7 +13,7 @@ export function Empty({ text, action, href }: { text: string; action?: string; h
   return <div className="card grid justify-items-center gap-4 py-12 text-center"><p className="max-w-sm text-muted">{text}</p>{action && href && <Button asChild><Link href={href}>{action}</Link></Button>}</div>;
 }
 export function Alert({ children, tone = "error" }: { children: React.ReactNode; tone?: "error" | "ok" }) {
-  return <div role={tone === "ok" ? "status" : "alert"} className={cn("rounded-2xl px-4 py-3 leading-relaxed", tone === "ok" ? "bg-success/10 text-success" : "bg-accent/10 text-accent-ink")}>{children}</div>;
+  return <div role={tone === "ok" ? "status" : "alert"} className={cn("rounded-2xl px-4 py-3 leading-relaxed", tone === "ok" ? "bg-success/10 text-success" : "bg-danger/10 text-danger")}>{children}</div>;
 }
 export function StatusPill({ status }: { status: Status }) {
   const t = useTranslations("status");

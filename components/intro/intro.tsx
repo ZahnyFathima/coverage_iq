@@ -4,14 +4,14 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { LETTERS } from "./lettering";
 
-/** The opening: the poster draws itself, the camera dives into the blue "I", and the wallet opens out of it.
+/** The opening: the poster draws itself, the camera dives into the blue "I", and the page opens out of it.
+ *  It lives in the root layout, so it plays each time the site is opened or refreshed, but not when moving between pages.
  *  Timing lives in CSS, so it runs and clears itself even before (or without) React. */
 export function Intro({ play }: { play: boolean }) {
   const t = useTranslations("intro"); const path = usePathname();
-  const [show, setShow] = useState(play && path === "/wallet");
+  const [show, setShow] = useState(play && !path.startsWith("/demo-press") && path !== "/top-up/success");
   useEffect(() => {
     if (!show) return;
-    document.cookie = "intro=1; path=/; samesite=lax";
     const end = () => setShow(false); addEventListener("keydown", end);
     return () => removeEventListener("keydown", end);
   }, [show]);

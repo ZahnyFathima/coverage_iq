@@ -89,7 +89,7 @@ Fill in `.env.local` before seeding:
 
 - **Required:** the Supabase URL, anon key, service role key and database URL, `APP_URL=http://localhost:3000`, a random `CRON_SECRET`, and the three `SEED_*_PASSWORD` values.
 - **For card payments:** a Stripe test key (`sk_test_…`) and the webhook secret printed by `stripe listen --all-snapshot --forward-to localhost:3000/api/stripe/webhook`. Without them the Pay button is switched off with a message, and everything else works.
-- **For Coverage Match and the assistant:** `AI_API_KEY` and `AI_MODEL`. Anthropic, OpenAI and OpenRouter keys all work. Without a key, articles whose brief includes a key message, person or product wait for a person to check them, and the assistant says it's offline.
+- **For Coverage Match and the assistant:** `AI_API_KEY`. Anthropic and OpenRouter keys work on their own; an OpenAI key also needs `AI_MODEL`. Without a key, articles whose brief includes a key message, person or product wait for a person to check them, and the assistant says it's offline.
 - **For real email:** a Resend key. Without it, local email arrives in the inbox at http://127.0.0.1:54324.
 
 `pnpm db:seed` deletes all wallet data and rebuilds the demo. It refuses to touch a remote database unless `SEED_CONFIRM=wipe` is set.
@@ -158,7 +158,7 @@ The model's answer can't approve an article by itself, and instructions hidden i
 | Variable | Meaning |
 |---|---|
 | `AI_API_KEY` | Server only |
-| `AI_MODEL` | The provider's model name. It must support tool calls and JSON output that follows a schema |
+| `AI_MODEL` | The provider's model name. Defaults to Claude Opus 5.6 with an Anthropic or OpenRouter key. It must support tool calls and JSON output that follows a schema |
 | `AI_PROVIDER` | `anthropic`, `openai` or `openrouter`. Worked out from the key if empty |
 | `AI_BASE_URL` | Only for another service that uses the OpenAI format |
 | `AI_PRICE_IN`, `AI_PRICE_OUT` | US dollars per million tokens, used to count spending on models the app doesn't know |
@@ -199,7 +199,7 @@ docker stop stripe-mock && pnpm db:seed
 3. **Vercel.** Import the repository and add the variables from `.env.online`, except `SUPABASE_DB_URL` and the `SEED_*` passwords, which the website doesn't use. Set `APP_URL` to the site's address and redeploy.
 4. **Stripe.** Add a webhook endpoint at `<APP_URL>/api/stripe/webhook`, put its secret in `STRIPE_WEBHOOK_SECRET` and redeploy. The handled events are listed in `app/api/stripe/webhook/route.ts`.
 5. **Auth emails.** In Supabase, set the Site URL to `APP_URL`. Supabase's built-in email only reaches your own team, so connect an email provider (custom SMTP) and paste in the templates from `supabase/templates`. Until then, a demo can switch off "Confirm email". Don't launch that way: people could sign up with an address that isn't theirs.
-6. **AI.** Add `AI_API_KEY` and `AI_MODEL` to Vercel and redeploy.
+6. **AI.** Add `AI_API_KEY` to Vercel and redeploy.
 
 `vercel.json` runs credit expiry, reminders and article checks once a day, because Vercel's free plan rejects anything more frequent. An article is also checked as soon as its link is added, or when an admin presses **Check now**. Reminders also run after every wallet change. On a paid plan, set `nudges` to `0 * * * *`, `watchdog` to `0 */6 * * *` and `run-jobs` to `* * * * *`. The guarantee is designed for a check every 6 hours in the first two days.
 

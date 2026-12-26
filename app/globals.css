@@ -1,37 +1,49 @@
 @import "tailwindcss";
 
-@theme inline {
-  --color-canvas: #E8E8E8; --color-dot: #C7C7C7; --color-shell: #F2F2F2; --color-surface: #FAFAFA; --color-surface-ink: #111111;
-  --color-ink: #0E0E0E; --color-line: #DADADA;
-  --color-muted: #5C5C5C;       /* spec value #8C8C8C fails WCAG AA on the canvas, so darkened */
-  --color-accent: #E8452C;
-  --color-accent-ink: #BE3019;  /* vermilion for small text and chips, passes AA with white */
-  --color-success: #17794A; --color-warning: #9A5410;
-  --radius-shell: 36px; --radius-card: 24px; --radius-tile: 20px;
-  --shadow-float: 0 1px 2px rgba(0,0,0,.04), 0 12px 32px rgba(0,0,0,.06);
-  --font-sans: var(--font-geist-sans), var(--font-arabic), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), var(--font-arabic), monospace;
-  --font-dot: var(--font-doto), var(--font-geist-mono), var(--font-arabic), monospace;
+@theme {
+  --color-canvas: #E6E8EB; --color-shell: #F1F2F4; --color-surface: #FFFFFF; --color-surface-ink: #0B0B0C;
+  --color-ink: #0B0B0C; --color-line: #DCDFE3; --color-muted: #565A61;
+  --color-accent: #0047F1; --color-accent-ink: #003BC9;
+  --color-danger: #B93815; --color-success: #17794A; --color-warning: #9A5410;
+  --radius-shell: 40px; --radius-card: 32px; --radius-tile: 24px;
+  --shadow-float: 0 1px 2px rgba(10,20,50,.03), 0 14px 40px rgba(10,20,50,.06);
 }
+@theme inline { --font-sans: var(--font-urbanist), var(--font-arabic), system-ui, sans-serif; }
 @layer base {
-  body { @apply bg-canvas text-ink font-sans text-sm antialiased; background-image: radial-gradient(var(--color-dot) 1.5px, transparent 1.5px); background-size: 20px 20px; }
+  html { background: var(--color-canvas); }
+  body { @apply text-ink font-sans text-[15px] antialiased; }
   h1, h2, h3 { @apply tracking-tight; }
   input, select, textarea { min-width: 0; }
   [dir="rtl"] { letter-spacing: 0; }
-  [dir="rtl"] body { font-family: var(--font-arabic), var(--font-geist-sans), sans-serif; }
+  [dir="rtl"] body { font-family: var(--font-arabic), var(--font-urbanist), sans-serif; }
   [dir="rtl"] :is(h1, h2, h3) { letter-spacing: 0; }
   :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   button:not(:disabled), [role="button"] { cursor: pointer; }
 }
 @utility card { @apply rounded-card bg-surface shadow-float p-6; }
-@utility num { @apply font-mono tabular-nums whitespace-nowrap; [dir="rtl"] & { font-family: var(--font-geist-sans), var(--font-arabic), sans-serif; } }
-@utility dot { font-family: var(--font-dot); font-weight: 800; letter-spacing: -0.02em; }
+@utility num { @apply tabular-nums whitespace-nowrap; }
+@utility dot { font-weight: 600; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 @keyframes fade { from { opacity: 0 } }
 @keyframes rise { from { opacity: 0; transform: translateY(16px) } }
 @utility chip { @apply inline-flex items-center gap-1 rounded-full bg-black/5 px-3 py-1 text-xs font-medium whitespace-nowrap; }
 @utility chip-accent { @apply inline-flex items-center gap-1 rounded-full bg-accent-ink px-3 py-1 text-xs font-medium whitespace-nowrap text-white; }
 @utility link { @apply font-medium underline underline-offset-4; }
+
+@utility pill { @apply inline-flex min-h-11 items-center gap-2 rounded-full border border-ink/20 bg-white/45 px-5 font-medium whitespace-nowrap backdrop-blur-md transition hover:bg-white; }
+@utility round { @apply grid size-11 shrink-0 place-items-center rounded-full border border-ink/20 bg-white/45 backdrop-blur-md transition hover:bg-white; }
+
+/* Blue background. The shader in components/ombre.tsx covers this gradient where it can run. */
+.ombre-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.ombre-bg::before { content: ""; position: absolute; inset: -20%; filter: blur(50px); animation: drift 16s ease-in-out infinite alternate; background: radial-gradient(18% 24% at 53% 18%, #08123D, transparent), radial-gradient(20% 34% at 56% 34%, #0047F1, transparent), radial-gradient(24% 34% at 62% 66%, #2F7BFF, transparent), radial-gradient(40% 60% at 57% 50%, #A9D6FF, transparent); }
+[dir="rtl"] .ombre-bg::before { scale: -1 1; }
+@keyframes drift { from { transform: translate3d(-3%,-2%,0) rotate(-3deg); } to { transform: translate3d(4%,3%,0) rotate(5deg) scale(1.08); } }
+/* Blue tiles. */
+.ombre { color: #fff; background: radial-gradient(70% 60% at 78% 88%, #7CC0FF, transparent 75%), radial-gradient(80% 90% at 20% 0%, #071551, transparent 80%), #0A49DB; background-size: 160% 160%; animation: tile 12s ease-in-out infinite alternate; }
+.ombre-b { background-image: radial-gradient(60% 60% at 10% 100%, #58A6FF, transparent 75%), radial-gradient(90% 80% at 90% 0%, #0B1E66, transparent 80%); }
+@keyframes tile { to { background-position: 60% 40%; } }
+/* Black band across the full width. The shadow paints the sides without making the page wider. */
+.band { --color-muted: #A7ABB3; --color-line: #2C2E33; --color-surface: #19191C; --color-shell: #19191C; color: #fff; background: #0B0B0C; box-shadow: 0 0 0 100vmax #0B0B0C; clip-path: inset(0 -100vmax); }
 
 /* Opening animation (components/intro). 0–2.6s draw, 2.7–3.8s dive into the blue, 3.55–4.55s the wallet opens. */
 .intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; background: #fff; cursor: pointer; animation: intro-open 1s cubic-bezier(.3,.6,.2,1) 3.55s both; }

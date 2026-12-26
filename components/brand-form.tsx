@@ -12,9 +12,9 @@ export function BrandForm({ initial }: { initial?: BrandValues }) {
   const [state, action, busy] = useActionState(createBrand, null); const v = (state?.fields ?? initial ?? {}) as Record<string, string | undefined>;
   return (
     <form action={action} className={initial ? "grid gap-5" : "card grid gap-5"}>
-      {initial ? <input type="hidden" name="mode" value="edit" /> : <div className="grid gap-1"><h1 className="text-2xl font-semibold">{t("title")}</h1><p className="text-muted">{t("lead")}</p></div>}
+      {initial ? <input type="hidden" name="mode" value="edit" /> : <div className="grid gap-1"><h1 className="text-4xl font-medium tracking-tight md:text-5xl">{t("title")}</h1><p className="text-muted">{t("lead")}</p></div>}
       {state?.sent && <p role="status" className="rounded-2xl bg-success/10 px-4 py-3 text-success">{t("saved")}</p>}
-      {state?.error && <p role="alert" className="rounded-2xl bg-accent/10 px-4 py-3 text-accent-ink">{te(state.error)}</p>}
+      {state?.error && <p role="alert" className="rounded-2xl bg-danger/10 px-4 py-3 text-danger">{te(state.error)}</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("brand")} name="brand_name" required maxLength={120} defaultValue={v.brand_name} />
         <Field label={t("brandAr")} name="brand_name_ar" dir="rtl" lang="ar" maxLength={120} defaultValue={v.brand_name_ar} />
