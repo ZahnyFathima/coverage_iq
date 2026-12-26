@@ -77,11 +77,15 @@ export async function signOut() {
   redirect("/sign-in");
 }
 
+/** "Name, Other name" in either language's comma. */
+const names = (max: number, why: string) => z.string().max(1000, why).default("").transform((v) => [...new Set(v.split(/[,،\n]/).map((x) => x.trim()).filter(Boolean))]).refine((v) => v.length <= max && v.every((x) => x.length <= 80), why);
 const brand = z.object({
   brand_name: z.string().trim().min(1, "brand_required").max(120, "brand_required"), brand_name_ar: z.string().trim().max(120).default(""),
   sector: z.enum(["beauty", "fintech", "fnb", "retail", "real_estate", "tech", "lifestyle"], { message: "sector_required" }),
   market: z.array(z.enum(["UAE", "KSA", "GCC"])).min(1, "market_required"),
   trn: z.string().trim().regex(/^(\d{15})?$/, "trn_invalid"), billing_address: z.string().trim().max(500).default(""),
+  brand_aliases: names(10, "aliases_max"), competitors: names(5, "competitors_max"),
+  website: z.string().trim().max(300).default("").transform((v) => (v && !/^https?:\/\//i.test(v) ? `https://${v}` : v)).refine((v) => !v || /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(v), "website_invalid"),
 });
 export async function createBrand(_: FormState, f: FormData): Promise<FormState> {
   const fields = Object.fromEntries([...f.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>;
@@ -99,15 +103,17 @@ export async function createBrand(_: FormState, f: FormData): Promise<FormState>
     if (up.error) return { error: "logo_invalid", fields };
     logo_url = db.storage.from("logos").getPublicUrl(path).data.publicUrl;
   }
-  const d = p.data;
+  const d = p.data; const press = { brand_aliases: d.brand_aliases, competitors: d.competitors, website: d.website || null };
   if (f.get("mode") === "edit") {
     const { data: me } = await db.from("profiles").select("client_id").eq("id", user.id).single();
-    const { error } = await db.from("clients").update({ brand_name: d.brand_name, brand_name_ar: d.brand_name_ar || null, sector: d.sector, market: d.market, trn: d.trn || null, billing_address: d.billing_address || null, ...(logo_url ? { logo_url } : {}) }).eq("id", me?.client_id);
+    const { error } = await db.from("clients").update({ brand_name: d.brand_name, brand_name_ar: d.brand_name_ar || null, sector: d.sector, market: d.market, trn: d.trn || null, billing_address: d.billing_address || null, ...press, ...(logo_url ? { logo_url } : {}) }).eq("id", me?.client_id);
     if (error) return { error: failure(error).error, fields };
     revalidatePath("/", "layout");
     return { sent: "saved" };
   }
   const { error } = await db.rpc("create_brand", { p_brand_name: d.brand_name, p_brand_name_ar: d.brand_name_ar, p_sector: d.sector, p_market: d.market, p_logo_url: logo_url, p_trn: d.trn, p_billing_address: d.billing_address });
   if (error) return { error: failure(error).error, fields };
+  const { data: mine } = await db.from("profiles").select("client_id").eq("id", user.id).single();
+  if (mine?.client_id && (d.website || d.brand_aliases.length || d.competitors.length)) { const r = await db.from("clients").update(press).eq("id", mine.client_id); if (r.error) console.error("Brand details not saved", r.error.message); }
   redirect("/top-up?welcome=1");
 }

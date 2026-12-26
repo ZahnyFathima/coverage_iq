@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeftRight, Bell, Download, Gift, LayoutGrid, Newspaper, Plus, Settings, Ticket, Wallet } from "lucide-react";
+import { ArrowLeftRight, Bell, Download, Gift, LayoutGrid, MessageCircle, Newspaper, Plus, Settings, Ticket, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { openAssistant } from "@/components/assistant/panel";
 import { Mark } from "@/components/logo";
 import { Sheet } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -36,14 +37,15 @@ export function MobileTabs() {
     </nav>
   );
 }
-export function QuickActions() {
+export function QuickActions({ ask }: { ask: boolean }) {
   const t = useTranslations("nav"); const [open, setOpen] = useState(false);
   return (<>
     <div className="pointer-events-none sticky bottom-6 z-30 mt-10 hidden justify-center md:flex"><div className="pointer-events-auto flex items-center gap-1 rounded-full bg-surface p-1.5 shadow-float">
       {QUICK.map(([k, href, I]) => <Link key={k} href={href} className="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full px-3 font-medium hover:bg-black/5 lg:px-4"><I className="size-4" />{t(`quick.${k}`)}</Link>)}
+      {ask && <button type="button" onClick={openAssistant} aria-keyshortcuts="Control+K Meta+K" className="flex min-h-11 items-center gap-2 rounded-full px-3 font-medium hover:bg-black/5 lg:px-4"><MessageCircle className="size-4" />{t("quick.ask")}</button>}
       <Link href="/top-up" aria-label={t("quick.topup")} className="grid size-11 place-items-center rounded-full bg-surface-ink text-white"><Plus className="size-5" /></Link></div></div>
     <button type="button" onClick={() => setOpen(true)} aria-label={t("quickActions")} className="fixed end-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 grid size-14 place-items-center rounded-full bg-surface-ink text-white shadow-float md:hidden"><Plus className="size-6" /></button>
-    <Sheet open={open} onOpenChange={setOpen} title={t("quickActions")}><div className="grid gap-1">
+    <Sheet open={open} onOpenChange={setOpen} title={t("quickActions")}><div className="grid gap-1">{ask && <button type="button" onClick={() => { setOpen(false); openAssistant(); }} className="flex min-h-12 items-center gap-3 rounded-2xl px-3 font-medium hover:bg-black/5"><MessageCircle className="size-5" />{t("quick.ask")}</button>}
       {[...QUICK.map(([k, href, I]) => [t(`quick.${k}`), href, I] as const), [t("settings"), "/settings", Settings] as const].map(([label, href, I]) => <Link key={href} href={href} onClick={() => setOpen(false)} className="flex min-h-12 items-center gap-3 rounded-2xl px-3 font-medium hover:bg-black/5"><I className="size-5" />{label}</Link>)}</div></Sheet>
   </>);
 }

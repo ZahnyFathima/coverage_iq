@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Field, inputStyle } from "@/components/ui/field";
 import { SECTORS } from "@/lib/types";
 import { createBrand } from "@/lib/auth-actions";
-export type BrandValues = { brand_name: string; brand_name_ar: string | null; sector: string; market: string[]; trn: string | null; billing_address: string | null };
+export type BrandValues = { brand_name: string; brand_name_ar: string | null; sector: string; market: string[]; trn: string | null; billing_address: string | null; brand_aliases: string[]; competitors: string[]; website: string | null };
+const list = (v: unknown) => (Array.isArray(v) ? v.join(", ") : (v as string | undefined));
 export function BrandForm({ initial }: { initial?: BrandValues }) {
   const t = useTranslations("onboarding"); const ts = useTranslations("sectors"); const te = useTranslations("errors");
   const [state, action, busy] = useActionState(createBrand, null); const v = (state?.fields ?? initial ?? {}) as Record<string, string | undefined>;
@@ -26,6 +27,8 @@ export function BrandForm({ initial }: { initial?: BrandValues }) {
       <Field label={t("logo")} name="logo" type="file" accept="image/png,image/jpeg,image/webp" hint={t("logoHint")} className="[&_input]:py-2.5" />
       <Field label={t("address")} name="billing_address" hint={t("invoiceHint")} defaultValue={v.billing_address} />
       <Field label={t("trn")} name="trn" inputMode="numeric" dir="ltr" pattern="\d{15}" hint={t("trnHint")} defaultValue={v.trn} />
+      <fieldset className="grid gap-4 border-t border-dashed border-line pt-4"><legend className="sr-only">{t("pressTitle")}</legend><p id="press" className="scroll-mt-6 font-semibold">{t("pressTitle")}</p>
+        <Field label={t("aliases")} name="brand_aliases" maxLength={900} hint={t("aliasesHint")} defaultValue={list(v.brand_aliases)} /><Field label={t("website")} name="website" dir="ltr" placeholder="https://" maxLength={300} defaultValue={v.website} /><Field label={t("competitors")} name="competitors" maxLength={500} hint={t("competitorsHint")} defaultValue={list(v.competitors)} /></fieldset>
       <Button disabled={busy}>{busy ? t("saving") : t(initial ? "saveChanges" : "save")}</Button>
     </form>
   );

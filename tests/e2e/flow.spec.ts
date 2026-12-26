@@ -1,10 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { db, newClient, noOverflow, shot, signIn, webhook } from "./helpers";
+import { adminPage, article, book, db, MESSAGE, newClient, noOverflow, publish, shot, signIn, webhook } from "./helpers";
 const main = (p: Page) => p.getByRole("main");
-async function book(p: Page, name: string, charge: string) {
-  await p.goto(`/rate-card?q=${encodeURIComponent(name)}`); await p.getByRole("listitem").filter({ has: p.getByRole("heading", { name, exact: true }) }).getByRole("button", { name: "Request placement" }).click();
-  await p.getByLabel("Story angle").fill("A clean-beauty story for Gulf summers"); await p.getByRole("button", { name: `Request for AED ${charge}` }).click(); await expect(p.getByRole("heading", { name: "Request sent" })).toBeVisible();
-}
 test("scenarios 1 and 2: top up, book three, go live, refund", async ({ page, browser }) => {
   const c = await newClient(); await signIn(page, c.email, c.password);
   await page.goto("/top-up"); await expect(page.getByText("AED 26,250.00").first()).toBeVisible();
@@ -19,15 +15,15 @@ test("scenarios 1 and 2: top up, book three, go live, refund", async ({ page, br
   const pdf = await page.request.get(`/api/invoices/${t.id}`); expect(pdf.headers()["content-type"]).toBe("application/pdf"); (await import("node:fs")).writeFileSync(`test-results/${test.info().project.name}-invoice.pdf`, await pdf.body());
   await book(page, "Arabian Business", "4,500.00"); await book(page, "Gulf News", "6,000.00"); await book(page, "Lovin Dubai", "1,710.00");
   await page.goto("/wallet"); await expect(main(page).getByText("15,290.00").first()).toBeVisible(); await expect(main(page).getByText("AED 12,210.00").first()).toBeVisible();
-  const ctx = await browser.newContext({ viewport: page.viewportSize()! }); const admin = await ctx.newPage(); await signIn(admin, "admin@coverageiq.test", process.env.SEED_ADMIN_PASSWORD!); await expect(admin).toHaveURL(/admin/);
-  await admin.goto("http://localhost:3001/admin/placements?status=requested");
-  for (const name of ["Arabian Business", "Gulf News", "Lovin Dubai"]) { const card = admin.locator("li.card").filter({ hasText: c.brand }).filter({ has: admin.getByRole("heading", { name, exact: true }) }); await card.getByRole("button", { name: "Mark live" }).click(); await admin.getByLabel("Link to the live story").fill("https://example.com/story"); await admin.getByRole("dialog").getByRole("button", { name: "Mark live" }).click(); await expect(admin.getByRole("dialog")).toHaveCount(0); await expect(card).toHaveCount(0); }
-  await page.reload(); await expect(main(page).getByText("Spend another AED 2,790 to unlock a free digital feature placement.").first()).toBeVisible(); await expect(main(page).getByText("15,290.00").first()).toBeVisible(); await expect(main(page).getByText("Your story is live in Lovin Dubai. AED 1,710.00 deducted.")).toBeVisible();
+  const admin = await adminPage(browser, page.viewportSize()!); const story = await article(c.brand, `Its founder calls it ${MESSAGE}.`);
+  for (const name of ["Arabian Business", "Gulf News", "Lovin Dubai"]) await publish(admin, c.brand, name, story.url);
+  await expect.poll(async () => (await db().from("placements").select("status").eq("client_id", c.id)).data!.map((p) => p.status), { timeout: 30_000 }).toEqual(["live", "live", "live"]);
+  await page.reload(); await expect(main(page).getByText("Spend another AED 2,790 to unlock a free digital feature placement.").first()).toBeVisible(); await expect(main(page).getByText("15,290.00").first()).toBeVisible(); await expect(main(page).getByText("Verified: 3/3 brief points met in Lovin Dubai. AED 1,710.00 deducted.")).toBeVisible();
   await admin.goto("http://localhost:3001/admin/placements?status=live"); const gn = admin.locator("li.card").filter({ hasText: c.brand }).filter({ has: admin.getByRole("heading", { name: "Gulf News", exact: true }) }); await gn.getByRole("button", { name: "Cancel and refund" }).click(); await admin.getByLabel(/Reason/).fill("Article was pulled by the editor"); await admin.getByRole("button", { name: "Refund AED 6,000.00" }).click(); await expect(admin.getByRole("dialog")).toHaveCount(0); await expect(gn).toHaveCount(0);
   await page.goto("/transactions"); await expect(page.getByText("Volume −5% (AED 90.00)").first()).toBeVisible(); await expect(main(page).getByText("21,290.00").filter({ visible: true }).first()).toBeVisible(); await noOverflow(page); await shot(page, "transactions");
   const csv = await (await page.request.get("/api/transactions?type=deductions")).text(); expect(csv).toContain('"Lovin Dubai","-1710.00","90.00"'); expect(csv.trim().split("\r\n")).toHaveLength(4);
-  await expect.poll(async () => { const l = await (await fetch(`http://127.0.0.1:54324/api/v1/search?query=${encodeURIComponent(`to:${c.email}`)}`)).json(); return l.messages.map((m: { Subject: string; Attachments: number }) => `${m.Subject}:${m.Attachments}`); }, { timeout: 15_000 }).toEqual(expect.arrayContaining(["Credit added:1", "Your story is live:0", "Credit returned:0"]));
-  expect((await db().rpc("check_balances")).data).toEqual([]); await ctx.close();
+  await expect.poll(async () => { const l = await (await fetch(`http://127.0.0.1:54324/api/v1/search?query=${encodeURIComponent(`to:${c.email}`)}`)).json(); return l.messages.map((m: { Subject: string; Attachments: number }) => `${m.Subject}:${m.Attachments}`); }, { timeout: 15_000 }).toEqual(expect.arrayContaining(["Credit added:1", "Verified and live:0", "Credit returned:0"]));
+  expect((await db().rpc("check_balances")).data).toEqual([]);
 });
 test("scenario 4: a placement they can't afford", async ({ page }) => {
   await signIn(page, "dune@coverageiq.test"); await page.goto("/rate-card?q=Gulf+Business"); await page.getByRole("button", { name: "Request placement" }).click();

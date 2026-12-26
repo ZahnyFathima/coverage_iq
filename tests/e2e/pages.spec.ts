@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { noOverflow, shot, signIn, webhook } from "./helpers";
-const CLIENT = ["wallet", "top-up", "rate-card", "placements", "transactions", "rewards", "notifications", "settings", "how-it-works"]; const ADMIN = ["admin", "admin/clients", "admin/placements?status=live", "admin/refunds", "admin/rate-card", "admin/rules", "admin/audit-log"];
+const CLIENT = ["wallet", "top-up", "rate-card", "placements", "transactions", "rewards", "notifications", "settings", "how-it-works"]; const ADMIN = ["admin", "admin/clients", "admin/placements?status=live", "admin/review", "admin/guarantee", "admin/support", "admin/refunds", "admin/rate-card", "admin/rules", "admin/audit-log"];
 for (const locale of ["en", "ar"]) test(`every client page works in ${locale}`, async ({ page }) => {
   const problems: string[] = []; page.on("console", (m) => { if (m.type() === "error") problems.push(`${page.url()} ${m.text()}`); }); page.on("pageerror", (e) => problems.push(`${page.url()} ${e.message}`));
   await signIn(page, "qirsh@coverageiq.test"); await page.context().addCookies([{ name: "locale", value: locale, url: "http://localhost:3001" }]);
-  for (const p of CLIENT) { await page.goto(`/${p}`); await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); const text = await page.locator("body").innerText(); expect(text, p).not.toMatch(/undefined|NaN|\[object|MISSING|coming soon/i); expect(text, p).not.toMatch(/\b[a-z]+\.[a-z]+[A-Z]\w*\b/); await noOverflow(page); await shot(page, `${p}-${locale}`); }
+  for (const p of CLIENT) { await page.goto(`/${p}`); await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); const text = await page.locator("body").innerText(); expect(text, p).not.toMatch(/undefined|\bNaN|\[object|MISSING_MESSAGE|coming soon/i); expect(text, p).not.toMatch(/\b[a-z]+\.[a-z]+[A-Z]\w*\b/); await noOverflow(page); await shot(page, `${p}-${locale}`); }
   expect(problems).toEqual([]);
 });
 test("every admin page works", async ({ page }) => {

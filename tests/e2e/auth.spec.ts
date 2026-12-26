@@ -37,7 +37,7 @@ test("sign up, confirm by email, set up the brand, sign out, reset the password"
 test("Maha & Moss sees the AED 2,900 nudge, in English and Arabic", async ({ page }) => {
   await signIn(page, "client@coverageiq.test");
   await expect(page.getByText("Spend another AED 2,900 to unlock a free digital feature placement.").first()).toBeVisible();
-  await expect(page.getByRole("main").getByText("13,310.00").first()).toBeVisible();
+  await expect(page.getByRole("main").getByText("9,985.00").first()).toBeVisible();
   await expect(page.getByText("Qirsh")).toHaveCount(0); await noOverflow(page); await shot(page, "wallet");
   await page.context().addCookies([{ name: "locale", value: "ar", url: "http://localhost:3001" }]); await page.reload();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl"); await noOverflow(page); await shot(page, "wallet-ar");

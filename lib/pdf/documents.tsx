@@ -50,16 +50,16 @@ export async function creditNotePdf(db: SupabaseClient, topupId: string): Promis
       <Text style={[s.muted, { marginTop: 20 }]}>Bonus credit removed: AED {formatNumber(n.clawback_fils)}.{n.bonus_used_fils > 0 ? ` Bonus already used and taken off the refund: AED ${formatNumber(n.bonus_used_fils)}.` : ""}</Text></Page></Document>) };
 }
 
-const LABEL: Record<string, string> = { topup_paid: "Top-up", topup_bonus: "Bonus credit", hold: "Reserved", hold_release: "Reservation released", deduction: "Placement live", refund: "Placement refunded", adjustment_credit: "Credit added", adjustment_debit: "Credit removed", bonus_clawback: "Bonus removed", expiry: "Credit expired", perk: "Free placement (voucher)", topup_refund: "Top-up refunded" };
-export async function statementPdf(brand: string, month: string, rows: Txn[], opening: number): Promise<File> {
+const LABEL: Record<string, string> = { topup_paid: "Top-up", topup_bonus: "Bonus credit", hold: "Reserved", hold_release: "Reservation released", deduction: "Placement live", refund: "Placement refunded", guarantee_refund: "Guarantee refund", partial_credit: "Partial credit", adjustment_credit: "Credit added", adjustment_debit: "Credit removed", bonus_clawback: "Bonus removed", expiry: "Credit expired", perk: "Free placement (voucher)", topup_refund: "Top-up refunded" };
+export async function statementPdf(brand: string, month: string, rows: Txn[], opening: number, verified: Record<string, string> = {}): Promise<File> {
   const list = [...rows].reverse(); const closing = list.at(-1)?.balance_fils ?? opening;
-  const discounts = list.reduce((a, r) => a + (r.type === "deduction" ? (r.breakdown.discount ?? 0) : r.type === "refund" ? -(r.breakdown.discount ?? 0) : 0), 0);
+  const discounts = list.reduce((a, r) => a + (r.type === "deduction" ? (r.breakdown.discount ?? 0) : r.type === "refund" || r.type === "guarantee_refund" ? -(r.breakdown.discount ?? 0) : 0), 0);
   const label = f.month(`${month}-15T00:00:00Z`);
   return { filename: `coverage-iq-statement-${month}.pdf`, content: await renderToBuffer(
     <Document title={`Statement ${label}`}><Page size="A4" style={s.page}><Head en="Wallet statement" ar="كشف حساب المحفظة" /><Text style={{ marginTop: 10 }}>{brand} · {label}</Text>
       <View style={s.box}><Line en="Opening balance" ar="الرصيد الافتتاحي" value={formatNumber(opening)} /><Line en="Closing balance" ar="الرصيد الختامي" value={formatNumber(closing)} bold /><Line en="Discounts received" ar="الخصومات" value={formatNumber(discounts)} /></View>
       <View style={s.box}><View style={s.line}><Text style={[s.muted, { width: "16%" }]}>Date</Text><Text style={[s.muted, { width: "48%" }]}>Movement</Text><Text style={[s.muted, { width: "18%", textAlign: "right" }]}>AED</Text><Text style={[s.muted, { width: "18%", textAlign: "right" }]}>Balance</Text></View>
         {list.length === 0 && <Text style={{ marginTop: 8 }}>No activity this month.</Text>}
-        {list.map((r) => <View key={r.id} style={s.line} wrap={false}><Text style={{ width: "16%" }}>{f.day(r.created_at)}</Text><Text style={{ width: "48%" }}>{LABEL[r.type]}{r.publication ? ` · ${r.publication}` : ""}</Text><Text style={{ width: "18%", textAlign: "right" }}>{formatNumber(r.amount_fils)}</Text><Text style={{ width: "18%", textAlign: "right" }}>{formatNumber(r.balance_fils)}</Text></View>)}</View>
+        {list.map((r) => <View key={r.id} style={s.line} wrap={false}><Text style={{ width: "16%" }}>{f.day(r.created_at)}</Text><Text style={{ width: "48%" }}>{LABEL[r.type]}{r.publication ? ` · ${r.publication}` : ""}{r.type === "deduction" && verified[r.placement_id ?? ""] ? ` · receipt, checked ${f.day(verified[r.placement_id!]!)}` : ""}</Text><Text style={{ width: "18%", textAlign: "right" }}>{formatNumber(r.amount_fils)}</Text><Text style={{ width: "18%", textAlign: "right" }}>{formatNumber(r.balance_fils)}</Text></View>)}</View>
       <Text style={[s.muted, { marginTop: 16 }]}>Reservations move credit from available to reserved, so they don&apos;t change the balance.</Text></Page></Document>) };
 }

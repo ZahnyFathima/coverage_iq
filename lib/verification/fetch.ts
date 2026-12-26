@@ -4,7 +4,7 @@ import dns from "node:dns";
 import net from "node:net";
 import zlib from "node:zlib";
 import { Readability } from "@mozilla/readability";
-import { JSDOM, VirtualConsole } from "jsdom";
+import { parseHTML } from "linkedom";
 
 /** Pages come from URLs people paste, so nothing here may reach the server's own network. */
 const blocked = new net.BlockList();
@@ -53,15 +53,17 @@ export async function fetchPage(address: string, ms = 15_000): Promise<Page> {
 }
 
 export type Article = { title: string; text: string; links: string[]; paywalled: boolean };
+const parse = (html: string) => parseHTML(/<body[\s>]/i.test(html) ? html : `<!doctype html><html><head></head><body>${html}</body></html>`).document; // scripts never run
+const absolute = (href: string, base: string) => { try { return new URL(href, base).href; } catch { return href; } };
 export function extract(html: string, url: string): Article {
-  const dom = new JSDOM(html, { url, virtualConsole: new VirtualConsole() }); const doc = dom.window.document; // scripts never run
+  const doc = parse(html); const base = absolute(doc.querySelector("base[href]")?.getAttribute("href") ?? "", url);
   const free = /"isAccessibleForFree"\s*:\s*"?false/i.test(html);
   const title = doc.querySelector("h1")?.textContent?.trim() || doc.title;
-  const a = new Readability(doc).parse();
-  const box = new JSDOM(a?.content ?? "", { url }).window.document; box.querySelectorAll("p,li,h1,h2,h3,h4,blockquote,div,br").forEach((n) => n.append("\n"));
+  const a = new Readability(doc as unknown as Document).parse();
+  const box = parse(a?.content ?? ""); box.querySelectorAll("p,li,h1,h2,h3,h4,blockquote,div,br").forEach((n) => n.append("\n"));
   const text = (box.body.textContent ?? "").replace(/[ \t\u00a0]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
   const words = text.split(/\s+/).length;
-  return { title: (title || a?.title || "").replace(/\s+/g, " ").trim(), text, links: [...new Set([...box.querySelectorAll("a[href]")].map((x) => (x as HTMLAnchorElement).href))].slice(0, 500),
+  return { title: (title || a?.title || "").replace(/\s+/g, " ").trim(), text, links: [...new Set([...box.querySelectorAll("a[href]")].map((x) => absolute(x.getAttribute("href")!, base)))].slice(0, 500),
     paywalled: words < 250 && (free || /subscribe (now )?to (continue|read)|subscribers? only|to continue reading|already a subscriber|للمشتركين فقط|اشترك لمواصلة/i.test(html)) };
 }
 /** Sites often answer a removed article with their front page or a section page instead of a 404. */

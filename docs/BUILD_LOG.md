@@ -8,7 +8,10 @@ Built with Claude Code. Feeds the "AI build log" in the submission.
 - [x] Part 3: admin app, notification centre, email, scheduled jobs
 - [x] Part 4: landing page, how-it-works, Arabic, polish, CI file, README
 - [x] A card top-up through a real Stripe sandbox: checkout, webhook, credit, bonus and invoice
-- [ ] Deployment (needs accounts)
+- [x] Deployment of the core product to Vercel and Supabase
+- [x] Add-on built locally, with one open problem noted below: Coverage Match, Live Coverage Guarantee, Wallet Assistant, opening animation
+- [ ] Add-on online
+- [ ] A check with a real AI model (needs a key)
 
 ## Where generated work was wrong, and how it was caught
 - Arabic amounts wrapped the currency mark onto its own line on mobile. Found by looking at the 375px screenshot; every automated test had passed.
@@ -20,6 +23,10 @@ Built with Claude Code. Feeds the "AI build log" in the submission.
 
 - Invoice PDFs worked locally but returned an error on Vercel. The build left out parts of the PDF library, which only showed up once the site was live. Reproduced by running the PDF code with only the files the build traces; fixed with `.npmrc` and `next.config.ts`.
 
+- Under load, the landing page and "How your wallet works" were sometimes drawn twice, with a React error in the console. It looked like a flaky test, and two guesses at the cause (screenshots, then the button component) were wrong. Recording the moment of the error showed the page starting before all its data had arrived. A loading boundary fixed it: 11 errors in 30 loads of the landing page before, none in 155 loads across four pages with a first version, and none in 35 with the `loading.tsx` files used now.
+- Open: after an article check finishes, the admin review page sometimes keeps showing "Verifying" until it is reloaded. The server sends the new status, but the browser doesn't show it. Moving the boundary from the layout to `loading.tsx` fixed it on desktop; the phone-size test still fails.
+- A partial-credit test passed or failed depending on speed. An open dialog hides the page behind it from the test, so "the card is gone" was true before the save had finished. The test now waits for the dialog to close.
+
 ## Checks on the tests themselves
 - The integration suite passed first time, so two rules were broken on purpose. Spending paid credit before bonus failed 3 tests; removing the wallet lock failed the concurrency test.
 
@@ -29,3 +36,9 @@ Built with Claude Code. Feeds the "AI build log" in the submission.
 - `lot_movements` records which lots each ledger entry touched, so refunds return to their exact lots.
 - Maha & Moss's two live placements use admin-lowered prices, because no two list prices add up to AED 12,100.
 - Reminders run daily on Vercel, not hourly as in the spec, because the free plan refuses to deploy hourly jobs. They still run after every wallet change.
+- Add-on: briefs can be edited while *requested* or *pitching*. The add-on spec says both this and *requested* only (section 10).
+- Add-on: clearing an assistant conversation hides it rather than deleting it, so clearing can't reset the hourly limit.
+- Add-on: the number of readings, the assistant limit and the feature switches are in Admin → Rules, not environment variables, so they can change without a deployment and are audited.
+- Add-on: receipts in the demo data were written by hand and are stored with the model name "seed". They are not AI output.
+- Add-on: the first key message is required on new requests, because a brief without one gives nothing to verify beyond the brand name.
+- Add-on: a staff version of the assistant is included, which the spec lists as optional.

@@ -3,11 +3,13 @@ import { Bell, LogOut, Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { Assistant } from "@/components/assistant/panel";
 import { FormatProvider } from "@/components/format-provider";
 import { Intro } from "@/components/intro/intro";
 import { LanguageToggle } from "@/components/language-toggle";
 import { MobileTabs, QuickActions, Rail } from "@/components/shell/nav";
 import { signOut } from "@/lib/auth-actions";
+import { getPublicRules } from "@/lib/rules/public";
 import { getFormat } from "@/lib/server-format";
 import { getClient, getProfile } from "@/lib/session";
 
@@ -17,9 +19,9 @@ export default async function ClientLayout({ children }: { children: React.React
   const me = await getProfile();
   if (!me.client_id && me.role !== "client") redirect("/admin");
   const { profile, client, summary, db } = await getClient();
-  const [t, f, unread, team] = await Promise.all([getTranslations(), getFormat(),
+  const [t, f, unread, team, rules] = await Promise.all([getTranslations(), getFormat(),
     db.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", profile.id).eq("channel", "in_app").is("read_at", null).is("superseded_at", null),
-    db.from("profiles").select("id,full_name").eq("client_id", client.id).order("created_at").limit(5)]);
+    db.from("profiles").select("id,full_name").eq("client_id", client.id).order("created_at").limit(5), getPublicRules()]);
   const count = unread.count ?? 0; const name = (f.ar && client.brand_name_ar) || client.brand_name;
   return (
     <FormatProvider digits={profile.digits}>
@@ -41,11 +43,11 @@ export default async function ClientLayout({ children }: { children: React.React
             </div>
           </header>
           <div id="content" className="flex-1">{children}</div>
-          <QuickActions />
+          <QuickActions ask={rules.features.assistant} />
           <footer className="mt-6 text-center text-xs text-muted"><Link href="/how-it-works" className="inline-block py-3 underline underline-offset-4">{t("nav.how")}</Link></footer>
         </div>
       </div></div>
-      <MobileTabs />
+      <MobileTabs />{rules.features.assistant && <Assistant />}
     </FormatProvider>
   );
 }

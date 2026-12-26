@@ -52,3 +52,10 @@ body:has(.intro) .app-shell { transform-origin: 50% 50dvh; animation: intro-sett
   to { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 0 0, 100% 0, 100% 100%, 0 100%, 0 0); visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .intro { display: none; } }
+
+/* Coverage receipt: a torn paper edge at the bottom. */
+.receipt { border-radius: 12px 12px 0 0; padding-bottom: 28px; --z: 8px; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--z)) 100%; }
+/* Moving dashes between "Secured" and "Live" while an article is being checked. */
+.march { height: 2px; background: repeating-linear-gradient(90deg, var(--color-accent) 0 6px, transparent 6px 12px); background-size: 12px 2px; animation: march .7s linear infinite; }
+[dir="rtl"] .march { animation-direction: reverse; }
+@keyframes march { to { background-position-x: 12px; } }

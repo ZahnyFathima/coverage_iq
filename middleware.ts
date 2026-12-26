@@ -23,7 +23,7 @@ export async function middleware(request: NextRequest) {
     return r;
   };
   if (!user) {
-    if (PUBLIC.includes(path)) return response;
+    if (PUBLIC.includes(path) || path.startsWith("/demo-press/")) return response;
     return go(`/sign-in?next=${encodeURIComponent(path + request.nextUrl.search)}`);
   }
   if (path.startsWith("/admin")) {

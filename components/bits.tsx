@@ -17,7 +17,7 @@ export function Alert({ children, tone = "error" }: { children: React.ReactNode;
 }
 export function StatusPill({ status }: { status: Status }) {
   const t = useTranslations("status");
-  return <span className={cn("chip", status === "live" && "bg-success/10 text-success", status === "awaiting_funds" && "bg-warning/10 text-warning")}>{t(status)}</span>;
+  return <span className={cn("chip", status === "live" && "bg-success/10 text-success", (status === "awaiting_funds" || status === "needs_review") && "bg-warning/10 text-warning", status === "verifying" && "bg-accent/10 text-accent-ink")}>{t(status)}</span>;
 }
 /** Renders nothing time-based until mounted, so server and browser never disagree. */
 export function Countdown({ to }: { to: string }) {

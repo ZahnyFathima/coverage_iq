@@ -64,7 +64,13 @@
     "save": "Save and open my wallet",
     "saving": "Saving…",
     "saved": "Saved.",
-    "saveChanges": "Save changes"
+    "saveChanges": "Save changes",
+    "pressTitle": "How the press writes about you",
+    "aliases": "Other names for your brand (optional)",
+    "aliasesHint": "Separate names with commas, in English or Arabic. We look for them in every article.",
+    "website": "Website (optional)",
+    "competitors": "Competitors (optional)",
+    "competitorsHint": "Up to 5, separated by commas. We tell you when an article mentions them."
   },
   "sectors": {
     "beauty": "Beauty & wellness",
@@ -88,7 +94,9 @@
     "secured": "Secured",
     "live": "Live",
     "cancelled": "Cancelled",
-    "declined": "Declined"
+    "declined": "Declined",
+    "verifying": "Verifying",
+    "needs_review": "Needs review"
   },
   "wallet": {
     "available": "Available to spend",
@@ -118,7 +126,15 @@
     "tileTrack": "Track stories",
     "tileNews": "What's new",
     "endsIn": "Ends in",
-    "buysNote": "Examples using your cheapest prices today."
+    "buysNote": "Examples using your cheapest prices today.",
+    "guaranteed": "{n, plural, one {# placement under guarantee} other {# placements under guarantee}}",
+    "tileGuarantee": "Protected",
+    "brandTip": {
+      "title": "Help us check your coverage",
+      "body": "Tell us the other names the press uses for your brand, your website and your competitors. We use them to verify every article.",
+      "add": "Add details",
+      "later": "Not now"
+    }
   },
   "errors": {
     "bad_login": "That email and password don't match. Try again, or reset your password.",
@@ -171,7 +187,22 @@
     "reason_required": "Add a reason of at least 10 characters.",
     "not_found": "We couldn't find that.",
     "already_invited": "You've already invited this person.",
-    "invite_failed": "We couldn't send that invite. Please try again."
+    "invite_failed": "We couldn't send that invite. Please try again.",
+    "brief_message": "Add the key message the article must include.",
+    "invalid_brief": "Check your brief. The link must start with https:// and the language must be one this publication prints in.",
+    "website_invalid": "Enter your website as a full address, like https://example.com.",
+    "competitors_max": "Add up to 5 competitors.",
+    "aliases_max": "Add up to 10 names, each under 80 characters.",
+    "use_publish": "This needs to be published and checked first.",
+    "use_guarantee": "This placement is covered by the guarantee.",
+    "feature_off": "This isn't switched on yet.",
+    "article_too_short": "That text is too short to check.",
+    "partial_too_high": "Partial credit can't be more than half of the charge.",
+    "not_verified": "This article hasn't been verified yet.",
+    "not_due": "This isn't due yet.",
+    "demo_only": "This only works on demo articles.",
+    "bad_input": "Check the form. Something is missing.",
+    "refund_ceiling": "That's more than was charged."
   },
   "common": {
     "close": "Close",
@@ -179,7 +210,9 @@
     "d": "d",
     "seeAll": "See all"
   },
-  "intro": { "skip": "Skip intro" },
+  "intro": {
+    "skip": "Skip intro"
+  },
   "nav": {
     "main": "Main",
     "skip": "Skip to content",
@@ -203,7 +236,8 @@
       "request": "Request placement",
       "topup": "Top up",
       "export": "Export",
-      "promo": "Promo code"
+      "promo": "Promo code",
+      "ask": "Ask"
     },
     "how": "How your wallet works"
   },
@@ -414,7 +448,9 @@
       "bonus_clawback": "Bonus removed after refund",
       "expiry": "Credit expired",
       "perk": "Free placement used",
-      "topup_refund": "Top-up refunded to card"
+      "topup_refund": "Top-up refunded to card",
+      "guarantee_refund": "Guarantee refund",
+      "partial_credit": "Partial credit"
     },
     "costLowered": "The final price came in lower, so we released the difference.",
     "vatNote": "VAT accounted for at top-up",
@@ -431,7 +467,9 @@
       "discount": "Discount (AED)",
       "balance": "Balance (AED)",
       "invoice": "Invoice",
-      "reason": "Reason"
+      "reason": "Reason",
+      "verified": "Verified",
+      "receipt": "Receipt link"
     }
   },
   "perks": {
@@ -584,6 +622,200 @@
     "vat": {
       "t": "VAT",
       "b": "We charge {vat} VAT when you top up and send a tax invoice. Placements carry no further VAT, and bonus credit has none."
+    },
+    "verify": {
+      "t": "How we check your coverage",
+      "b": "When a story is published, we read the article and compare it with your brief before any credit is deducted. Your brand name, links and language are checked by rule. Key messages and names are read by AI twice, and every quote it gives has to be found word for word in the article. If a required point is missing, a person on our team decides, and your credit stays reserved until then."
+    },
+    "partial": {
+      "t": "If an article misses something",
+      "b": "We may ask the publication for a correction, cancel the placement and release your credit, or agree a partial credit of up to half the charge. Partial credit goes back to the credit it came from and lowers your tier progress by the same amount."
+    },
+    "guarantee": {
+      "t": "The Live Coverage Guarantee",
+      "b": "For {window} days after an article is verified, we keep checking that it's still live and still matches your brief. If there's a problem, we have {restore} working days to put it right. If we don't, the full charge returns to your wallet automatically, or your voucher comes back. Coverage that went live before this guarantee started isn't included."
+    }
+  },
+  "brief": {
+    "checklist": "What the article must say",
+    "note": "This becomes the checklist we verify the published article against. Your credit is only deducted once it matches.",
+    "message1": "Key message",
+    "messageHint": "One point, in your own words. For example: the first refillable perfume made in Dubai.",
+    "messageN": "Key message {n} (optional)",
+    "add": "Add another key message",
+    "spokesperson": "Person to name or quote (optional)",
+    "product": "Product or campaign (optional)",
+    "link": "Link to include (optional)",
+    "linkHint": "Some publications don't add links.",
+    "language": "Article language",
+    "kind": {
+      "brand": "Brand mentioned",
+      "key_message": "Key message",
+      "spokesperson": "Person named or quoted",
+      "product": "Product or campaign named",
+      "link": "Link included",
+      "language": "Language"
+    },
+    "optional": "nice to have"
+  },
+  "coverage": {
+    "brief": "Your brief",
+    "verifying": "Checking the article against your brief…",
+    "verifyingBody": "We're reading the article. This usually takes under a minute.",
+    "review": {
+      "items": "We're checking a detail in this article. Nothing has been deducted.",
+      "fetch_failed": "We couldn't read this article automatically. Our team is checking it. Nothing has been deducted.",
+      "paywall": "This article is behind a paywall, so our team is checking it. Nothing has been deducted.",
+      "ai_unavailable": "Our team is checking this article by hand. Nothing has been deducted.",
+      "cap": "Our team is checking this article by hand. Nothing has been deducted."
+    },
+    "fix": "We've asked the publication for a correction: {note}",
+    "stamp": {
+      "verified": "VERIFIED",
+      "accepted": "ACCEPTED",
+      "review": "IN REVIEW"
+    },
+    "receipt": "Coverage receipt",
+    "item": {
+      "met": "Met",
+      "not_met": "Not in the article",
+      "unclear": "Needs a person to check"
+    },
+    "notAsked": "not requested",
+    "note": {
+      "too_short": "The text is too short to tell.",
+      "not_checked": "Not checked automatically.",
+      "disagreed": "Two checks gave different answers.",
+      "quote_not_found": "The quote couldn't be confirmed in the article."
+    },
+    "sentiment": "Sentiment",
+    "sentimentValue": {
+      "positive": "Positive",
+      "neutral": "Neutral",
+      "negative": "Negative"
+    },
+    "competitors": "Competitors mentioned",
+    "none": "none",
+    "language": "Language",
+    "sponsored": "Labelled sponsored",
+    "yes": "yes",
+    "no": "no",
+    "unknown": "not checked",
+    "manual": "The article text was supplied by our team.",
+    "acceptedNote": "Accepted by our team: {note}",
+    "partial": "{amount} returned as partial credit.",
+    "verifiedOn": "Checked {date}",
+    "snapshot": "View snapshot",
+    "snapshotTitle": "The article as we checked it",
+    "snapshotLead": "Saved {date}. Highlighted passages are the evidence on your receipt.",
+    "snapshotEmpty": "We couldn't read any text on this page.",
+    "original": "Open the original",
+    "loading": "Loading…",
+    "shield": {
+      "guaranteed": "Guaranteed until {date}",
+      "restored": "Guaranteed until {date}",
+      "issue_detected": "We're restoring this. Due {date}",
+      "restoring": "We're restoring this. Due {date}",
+      "refunded": "Refunded under guarantee",
+      "ended": "Guarantee ended"
+    },
+    "checked": "checked {ago}",
+    "endedNote": "Stayed live for the full period.",
+    "issue": "This article has a problem and we're on it. If it isn't put right by {date}, {amount} returns to your wallet automatically.",
+    "issueVoucher": "This article has a problem and we're on it. If it isn't put right by {date}, your voucher comes back automatically.",
+    "history": "Check history",
+    "event": {
+      "started": "Verified, guarantee started",
+      "check_ok": "Article is live and unchanged",
+      "check_failed": "The page didn't answer, we'll try again",
+      "edited": "Small edit, still matches your brief",
+      "issue_detected": "Problem found",
+      "restoring": "Fix reported, checking again",
+      "restored": "Back online",
+      "refunded": "Refunded under the guarantee",
+      "ended": "Guarantee period completed",
+      "brief_edited": "Our team updated your brief",
+      "fix_requested": "Correction requested"
+    },
+    "signal": {
+      "gone": "The page is gone",
+      "unreachable": "The page didn't answer",
+      "brand_removed": "The brand name was removed",
+      "link_removed": "The link was removed",
+      "changed": "The text no longer matches the brief"
+    },
+    "changed": "{code}: “{from}” is now “{to}”",
+    "changedAdded": "{code} added: “{to}”",
+    "changedRemoved": "{code} removed: “{from}”"
+  },
+  "assistant": {
+    "title": "Ask about your wallet",
+    "ask": "Ask",
+    "hello": "Ask me about your balance, charges or coverage.",
+    "placeholder": "Type a question",
+    "send": "Send",
+    "stop": "Stop",
+    "clear": "Clear conversation",
+    "history": "Earlier conversations",
+    "noHistory": "Your conversations will show here.",
+    "back": "Back",
+    "you": "You",
+    "them": "Assistant",
+    "thinking": "Looking…",
+    "stopped": "Stopped.",
+    "chips": {
+      "deduction": "Explain my last deduction",
+      "afford": "What can I afford?",
+      "gold": "How do I reach the next tier?"
+    },
+    "adminHello": "Ask about clients, placements and open issues.",
+    "adminTitle": "Ask about the business",
+    "adminChips": {
+      "low": "Which clients are low on balance?",
+      "review": "Show placements in review",
+      "issues": "Any open guarantee issues?"
+    },
+    "offline": "The assistant is offline right now. Your balance and transactions are on the Wallet page.",
+    "limit": "You've reached the hourly limit for the assistant. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+    "failed": "I couldn't finish that answer. Please try again.",
+    "lead": "Talk to my account lead",
+    "leadBody": "We'll send this with the conversation so far. The reply arrives in your notifications.",
+    "leadMessage": "Your message",
+    "leadSend": "Send to my account lead",
+    "leadSent": "Sent. Someone will reply in your notifications.",
+    "card": {
+      "balance": "Balance",
+      "total": "Total",
+      "reserved": "Reserved",
+      "available": "Available",
+      "expiring": "{amount} expires {date}",
+      "transactions": "Transactions",
+      "breakdown": "Charge breakdown",
+      "placements": "Placements",
+      "publications": "Your prices",
+      "mixes": "What {amount} buys",
+      "price": "Price check",
+      "tier": "Your tier",
+      "toGo": "{amount} to go until {tier}",
+      "top": "You're at our highest tier.",
+      "proposal": "Ready for you to review",
+      "after": "Available after",
+      "short": "You need {amount} more",
+      "review": "Review & request",
+      "topup": "Top up {amount}",
+      "nothing": "Nothing has been booked or reserved.",
+      "open": "Open",
+      "receipt": "See receipt",
+      "verified": "Verified {date}",
+      "lots": "Paid from",
+      "lot": {
+        "paid": "paid credit",
+        "bonus": "bonus credit",
+        "adjustment": "added credit"
+      },
+      "clients": "Clients",
+      "none": "Nothing found.",
+      "net": "Net"
     }
   }
 }

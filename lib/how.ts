@@ -1,0 +1,5 @@
+import type { Format } from "@/lib/format";
+import type { PublicRules, Tier } from "@/lib/types";
+/** The wallet rules in plain words: which sections apply, and the live numbers that go into them. */
+export const howTopics = (r: PublicRules) => ["balances", "order", "expiry", "discounts", "price", ...(r.features.coverage_match ? ["verify", "partial"] : []), ...(r.features.guarantee ? ["guarantee"] : []), "refunds", "topupRefunds", "tiers", "vat"];
+export const howValues = (r: PublicRules, f: Format, tier: (k: Tier) => string) => ({ months: r.expiry.months, grace: r.expiry.grace_days, warn: r.expiry.warning_days.join(f.ar ? " و" : ", "), cap: f.pct(r.deduction_cap_bp), volume: f.pct(r.volume.bp), count: r.volume.trigger_count, days: r.topup_refund_days, vat: f.pct(r.vat_bp), min: f.money(r.custom_min_fils, true), window: r.guarantee.window_days, restore: r.guarantee.restore_business_days, tiers: r.tiers.map((x) => `${tier(x.key)} ${f.money(x.threshold_fils, true)}`).join(f.ar ? "، " : ", ") });

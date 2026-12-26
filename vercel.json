@@ -2,6 +2,8 @@
   "regions": ["bom1"],
   "crons": [
     { "path": "/api/cron/expire-credit", "schedule": "5 20 * * *" },
-    { "path": "/api/cron/nudges", "schedule": "5 5 * * *" }
+    { "path": "/api/cron/nudges", "schedule": "5 5 * * *" },
+    { "path": "/api/cron/watchdog", "schedule": "35 4 * * *" },
+    { "path": "/api/cron/run-jobs", "schedule": "5 13 * * *" }
   ]
 }

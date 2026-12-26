@@ -140,3 +140,32 @@ With the defaults (15% max bonus, 10% deduction cap): `1 − 0.90 / 1.15 = 21.7%
 
 The client-facing "How your wallet works" page (linked from the footer and every relevant tooltip) states these rules in plain language, in both English and Arabic: expiry, spending order, discounts and the cap, refunds, tiers and VAT.
 
+## 5.12 Coverage Match
+
+Each request carries a brief of up to eight points: the brand name, up to three key messages, a person, a product, a link and the language. The first key message is required.
+
+| Situation | What happens to the credit |
+|---|---|
+| Every required point is found | The hold becomes a deduction and the placement goes live |
+| A required point is missing or uncertain, or the article can't be read | Nothing is deducted. A person decides |
+| Accepted as delivered | Full deduction. A reason is required and the client sees it |
+| Accepted with partial credit | Full deduction, then up to 50% returned to the credit it came from. Tier progress falls by the same amount |
+| Correction requested | Stays reserved |
+| Cancelled | The hold is released in full |
+
+- A brief can be edited while the placement is *requested* or *pitching*. After that it is fixed, so the article is checked against what was agreed.
+- A point counts as met only when every reading agrees and its quote is found in the article.
+- When the monthly AI spending limit is reached, articles go to a person.
+- A placement paid with a voucher can't receive partial credit.
+
+## 5.13 Live Coverage Guarantee
+
+- It starts when an article is verified and lasts 60 days. Coverage that went live before the feature was switched on isn't included.
+- Checks are due every 6 hours for the first 48 hours, daily until day 30, then every 3 days. How often they actually run depends on the hosting plan.
+- A missing page, or a lost brand mention, required link or key point, opens an issue. A site that is only unreachable counts after 3 failed checks in a row over at least 12 hours.
+- Coverage IQ has 10 working days (Monday to Friday) to put it right. The next check must pass before the issue closes.
+- At the deadline the full charge, less any partial credit already returned, goes back to the credit it came from. A voucher is given back instead. No approval is needed.
+
+## 5.14 Wallet Assistant
+
+It reads with the signed-in user's own access, so it can't see another brand. It can prepare a request, but only the client can send it. Each user can send 30 messages an hour. Clearing a conversation hides it but still counts towards that limit.

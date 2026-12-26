@@ -72,9 +72,11 @@ export async function quotePlacement(input: z.input<typeof place>): Promise<Resu
   const { data, error } = await db.rpc("quote_placement", { p_client_id: client, p_publication_id: v.data.publication, p_promo_code: v.data.promo, p_voucher_id: v.data.voucher });
   return error ? failure(error) : { ok: true, data };
 }
-export async function requestPlacement(input: z.input<typeof place> & { brief: string; key: string; expected: number }): Promise<Result> {
+export async function requestPlacement(input: z.input<typeof place> & { brief: string; items: { kind: string; text: string }[]; key: string; expected: number }): Promise<Result> {
   const v = place.extend({ brief: z.string().trim().min(1).max(4000), key: uuid, expected: z.number().int().min(0) }).safeParse(input);
   if (!v.success) return bad("brief_required");
+  const items = z.array(z.object({ kind: z.enum(["key_message", "spokesperson", "product", "link", "language"]), text: z.string().trim().max(500) })).max(7).safeParse(input.items); if (!items.success) return bad("invalid_brief");
+  if (!items.data.some((i) => i.kind === "key_message" && i.text)) return bad("brief_message");
   const { client, db } = await me(); if (!client) return bad("forbidden");
   const args = { p_client_id: client, p_publication_id: v.data.publication, p_promo_code: v.data.promo, p_voucher_id: v.data.voucher };
   // If an offer ended or a price changed while the drawer was open, show the new price instead of charging it.
@@ -84,7 +86,7 @@ export async function requestPlacement(input: z.input<typeof place> & { brief: s
     if (q.data.promo_error) return bad(q.data.promo_error);
     if (q.data.charged > v.data.expected) return bad("price_changed");
   }
-  const { error } = await db.rpc("request_placement", { ...args, p_brief: v.data.brief, p_idem_key: v.data.key });
+  const { error } = await db.rpc("request_placement", { ...args, p_brief: v.data.brief, p_idem_key: v.data.key, p_items: items.data });
   if (error) return failure(error);
   settled(client); return { ok: true, data: undefined };
 }
