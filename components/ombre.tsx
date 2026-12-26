@@ -24,7 +24,7 @@ const VERT = "attribute vec2 a; void main(){gl_Position=vec4(a,0.,1.);}";
 export function Ombre() {
   const ref = useRef<HTMLCanvasElement>(null); const [on, setOn] = useState(false); const path = usePathname();
   const hidden = path.startsWith("/demo-press"); const calm = !["/", "/wallet", "/sign-in", "/sign-up", "/reset"].includes(path);
-  // Quiet pages show the blue faintly, where the dark folds would only look grey.
+  // Quiet pages and phones show the blue faintly, where the dark folds would only look grey.
   const soft = useRef(calm); useEffect(() => { soft.current = calm; }, [calm]);
   useEffect(() => {
     const c = ref.current; const gl = c?.getContext("webgl", { antialias: false, alpha: false, failIfMajorPerformanceCaveat: true }); if (!c || !gl) return;
@@ -33,7 +33,7 @@ export function Ombre() {
     gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, "a"); gl.vertexAttribPointer(gl.getAttribLocation(prog, "a"), 2, gl.FLOAT, false, 0, 0);
     const [r, t, p, z] = ["r", "t", "p", "z"].map((x) => gl.getUniformLocation(prog, x)); const drops = new Float32Array(24); let at = 0; let lx = -1e3; let ly = -1e3; let id = 0; let last = 0;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches; const t0 = performance.now() - 20_000; const now = () => (performance.now() - t0) / 1000;
-    const draw = () => { gl.uniform2f(r!, c.width, c.height); gl.uniform1f(t!, still ? 20 : now()); gl.uniform3fv(p!, drops); gl.uniform1f(z!, soft.current ? 0.15 : 1); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+    const draw = () => { gl.uniform2f(r!, c.width, c.height); gl.uniform1f(t!, still ? 20 : now()); gl.uniform3fv(p!, drops); gl.uniform1f(z!, soft.current || innerWidth < 768 ? 0.15 : 1); gl.drawArrays(gl.TRIANGLES, 0, 3); };
     // The picture is soft, so half resolution looks the same and costs a quarter.
     const size = () => { c.width = Math.max(1, Math.round(innerWidth * 0.5)); c.height = Math.max(1, Math.round(innerHeight * 0.5)); gl.viewport(0, 0, c.width, c.height); draw(); };
     const drop = (x: number, y: number) => { drops.set([(document.dir === "rtl" ? innerWidth - x : x) / innerWidth, y / innerHeight, now()], at * 3); at = (at + 1) % 8; lx = x; ly = y; };
