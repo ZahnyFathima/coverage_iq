@@ -6,6 +6,7 @@ import { Assistant } from "@/components/assistant/panel";
 import { FormatProvider } from "@/components/format-provider";
 import { Poster } from "@/components/logo";
 import { LanguageToggle } from "@/components/language-toggle";
+import { Fresh } from "@/components/shell/fresh";
 import { MobileTabs, QuickActions, TopNav } from "@/components/shell/nav";
 import { signOut } from "@/lib/auth-actions";
 import { getPublicRules } from "@/lib/rules/public";
@@ -45,7 +46,7 @@ export default async function ClientLayout({ children }: { children: React.React
           <QuickActions ask={rules.features.assistant} />
           <footer className="mt-6 text-center text-xs text-muted"><Link href="/how-it-works" className="inline-block py-3 underline underline-offset-4">{t("nav.how")}</Link></footer>
       </div></div>
-      <MobileTabs />{rules.features.assistant && <Assistant />}
+      <Fresh /><MobileTabs />{rules.features.assistant && <Assistant />}
     </FormatProvider>
   );
 }

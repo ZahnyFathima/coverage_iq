@@ -1,4 +1,5 @@
 import "server-only";
+import nodemailer from "nodemailer";
 import { Resend } from "resend";
 import { toDigits, type Digits } from "@/lib/money";
 import { creditNotePdf, invoicePdf } from "@/lib/pdf/documents";
@@ -8,15 +9,22 @@ import { supabaseService } from "@/lib/supabase/server";
 type Mail = { to: string; subject: string; html: string; attachments?: { filename: string; content: Buffer }[] };
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** Resend in production. Without a key, local development delivers to the Supabase inbox at :54324. */
+/** Resend or any SMTP account in production. Without either, local development delivers to the Supabase inbox at :54324. */
 export async function sendMail(m: Mail) {
   const from = process.env.EMAIL_FROM || "Coverage IQ <wallet@coverageiq.test>";
-  if (process.env.RESEND_API_KEY) {
-    const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({ from, ...m });
+  const { RESEND_API_KEY, SMTP_HOST, SMTP_USER, SMTP_PASS } = process.env;
+  if ((RESEND_API_KEY || SMTP_HOST) && m.to.endsWith(".test")) return; // demo accounts have no real inbox; sending would only bounce
+  if (SMTP_HOST) {
+    const port = Number(process.env.SMTP_PORT || 465);
+    await nodemailer.createTransport({ host: SMTP_HOST, port, secure: port === 465, requireTLS: port === 587, auth: SMTP_USER ? { user: SMTP_USER, pass: SMTP_PASS } : undefined, connectionTimeout: 10_000, socketTimeout: 15_000 }).sendMail({ from, ...m });
+    return;
+  }
+  if (RESEND_API_KEY) {
+    const { error } = await new Resend(RESEND_API_KEY).emails.send({ from, ...m });
     if (error) throw new Error(error.message);
     return;
   }
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("127.0.0.1")) throw new Error("RESEND_API_KEY is not set");
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL?.includes("127.0.0.1")) throw new Error("No email account is set");
   const f = /^(.*)<(.+)>$/.exec(from);
   const r = await fetch("http://127.0.0.1:54324/api/v1/send", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
     From: { Name: f?.[1]?.trim() ?? "", Email: f?.[2] ?? from }, To: [{ Email: m.to }], Subject: m.subject, HTML: m.html, Attachments: m.attachments?.map((a) => ({ Filename: a.filename, Content: a.content.toString("base64") })) }) });

@@ -13,7 +13,8 @@ Built with Claude Code. Feeds the "AI build log" in the submission.
 - [x] Add-on online
 - [x] A check with a real AI model: the assistant and one article check on the live site
 - [x] Page layouts redesigned, then a full review of the code and every page
-- [ ] Email on the live site
+- [x] Automatic top-up, a declined card and a card refund against the real Stripe sandbox
+- [ ] Email on the live site (the code now accepts any mail account; it needs one to send from)
 
 ## Where generated work was wrong, and how it was caught
 - Arabic amounts wrapped the currency mark onto its own line on mobile. Found by looking at the 375px screenshot; every automated test had passed.
@@ -30,8 +31,9 @@ Built with Claude Code. Feeds the "AI build log" in the submission.
 - A partial-credit test passed or failed depending on speed. An open dialog hides the page behind it from the test, so "the card is gone" was true before the save had finished. The test now waits for the dialog to close.
 
 - The first real AI calls were refused for lack of credit although the account had some. No answer limit was set, so the AI service reserved credit for the longest possible answer. Answers now have a limit.
-- The final review found that an automatic top-up which failed for a reason other than the card stayed "pending" and blocked every later one. Found by reading the code; it is now always closed. This has not been run against Stripe itself.
+- The final review found that an automatic top-up which failed for a reason other than the card stayed "pending" and blocked every later one. Found by reading the code; it is now always closed.
 - After a partial credit, the "Cancel and refund" window showed the full price instead of what was left. The refund itself was right; only the window was wrong. Found in the same review and checked on a real case.
+- The top bar kept the old balance and tier after the team changed something, while the page below showed the new ones. Found by rehearsing the demo with two windows open. The wallet now updates when someone comes back to it.
 - Eleven known security problems in outside libraries were cleared by updating them.
 
 ## Checks on the tests themselves

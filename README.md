@@ -90,7 +90,7 @@ Fill in `.env.local` before seeding:
 - **Required:** the Supabase URL, anon key, service role key and database URL, `APP_URL=http://localhost:3000`, a random `CRON_SECRET`, and the three `SEED_*_PASSWORD` values.
 - **For card payments:** a Stripe test key (`sk_test_…`) and the webhook secret printed by `stripe listen --all-snapshot --forward-to localhost:3000/api/stripe/webhook`. Without them the Pay button is switched off with a message, and everything else works.
 - **For Coverage Match and the assistant:** `AI_API_KEY`. Anthropic and OpenRouter keys work on their own; an OpenAI key also needs `AI_MODEL`. Without a key, articles whose brief includes a key message, person or product wait for a person to check them, and the assistant says it's offline.
-- **For real email:** a Resend key. Without it, local email arrives in the inbox at http://127.0.0.1:54324.
+- **For real email:** a Resend key, or the SMTP settings of any mail account. Without it, local email arrives in the inbox at http://127.0.0.1:54324.
 
 `pnpm db:seed` deletes all wallet data and rebuilds the demo. It refuses to touch a remote database unless `SEED_CONFIRM=wipe` is set.
 
@@ -205,7 +205,7 @@ docker stop stripe-mock && pnpm db:seed
 
 ## Known limitations
 
-- Card top-ups have been checked end to end in a Stripe sandbox, but never with live payments. Automatic top-up and card refunds have not been run against Stripe itself.
+- Card top-ups, automatic top-ups, declined cards and card refunds have been checked in a Stripe sandbox, but never with live payments.
 - Coverage Match and the assistant have been tried with a real AI model on the live site, but only on a few cases. The automated tests use a stand-in model.
 - Email is not connected on the live site, so password resets and email notices do not arrive there. In-app notifications work.
 - Articles behind a paywall or built entirely in the browser may not be readable. They go to a person, who can paste the text.
