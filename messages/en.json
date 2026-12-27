@@ -122,13 +122,9 @@
     "unread": "Unread",
     "first": "Make your first top-up",
     "count": "{n, plural, one {# placement} other {# placements}}",
-    "tileReserved": "Reserved",
-    "tileTrack": "Track stories",
-    "tileNews": "What's new",
     "endsIn": "Ends in",
     "buysNote": "Examples using your cheapest prices today.",
     "guaranteed": "{n, plural, one {# placement under guarantee} other {# placements under guarantee}}",
-    "tileGuarantee": "Protected",
     "brandTip": {
       "title": "Help us check your coverage",
       "body": "Tell us the other names the press uses for your brand, your website and your competitors. We use them to verify every article.",
@@ -141,8 +137,7 @@
     "attIssue": "An article under guarantee changed. We're getting it fixed.",
     "inProgress": "In progress",
     "guaranteeShort": "Under guarantee",
-    "newNotes": "New notifications",
-    "seeRewards": "See all rewards"
+    "newNotes": "New notifications"
   },
   "errors": {
     "bad_login": "That email and password don't match. Try again, or reset your password.",
@@ -366,7 +361,6 @@
     "lead": "Tell us the story. We'll take it to the editors.",
     "angle": "Story angle",
     "angleHint": "What's the story, in a sentence or two?",
-    "message": "Key message (optional)",
     "timing": "Preferred timing (optional)",
     "voucher": "Use a voucher",
     "noVoucher": "Pay with wallet credit",
@@ -844,8 +838,7 @@
         "adjustment": "added credit"
       },
       "clients": "Clients",
-      "none": "Nothing found.",
-      "net": "Net"
+      "none": "Nothing found."
     }
   }
 }

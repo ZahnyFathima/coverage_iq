@@ -206,7 +206,8 @@ docker stop stripe-mock && pnpm db:seed
 ## Known limitations
 
 - Card top-ups have been checked end to end in a Stripe sandbox, but never with live payments. Automatic top-up and card refunds have not been run against Stripe itself.
-- Coverage Match and the assistant have been tested against a stand-in model, not yet against a real one.
+- Coverage Match and the assistant have been tried with a real AI model on the live site, but only on a few cases. The automated tests use a stand-in model.
+- Email is not connected on the live site, so password resets and email notices do not arrive there. In-app notifications work.
 - Articles behind a paywall or built entirely in the browser may not be readable. They go to a person, who can paste the text.
 - Rate card prices, turnaround times and audience figures are placeholders, as are the seller name, address and tax number on invoices.
 - The VAT treatment needs an accountant's confirmation before launch.

@@ -21,7 +21,9 @@ export async function runAutoTopup(clientId: string) {
     await db.from("topups").update({ stripe_payment_intent: pi.id }).eq("id", t.id);
   } catch (e) {
     const err = e as Stripe.errors.StripeError;
-    if (err.type === "StripeCardError") { await db.rpc("fail_topup", { p_topup_id: t.id }); await db.from("clients").update({ auto_topup_enabled: false }).eq("id", clientId); }
+    // Always closed: a top-up left pending would block every later one. If the charge did go through, the webhook still credits it.
+    await db.rpc("fail_topup", { p_topup_id: t.id });
+    if (err.type === "StripeCardError") await db.from("clients").update({ auto_topup_enabled: false }).eq("id", clientId);
     console.error("Auto top-up failed:", err.code ?? err.message);
   }
 }
@@ -30,7 +32,7 @@ export async function runAutoTopup(clientId: string) {
 export async function sendCardRefund(topupId: string): Promise<"sent" | "no_card" | "failed"> {
   const db = supabaseService();
   const { data: t } = await db.from("topups").select("*").eq("id", topupId).eq("status", "refunded").single();
-  if (!t || t.stripe_refund_id) return "sent";
+  if (!t) return "failed"; if (t.stripe_refund_id) return "sent";
   if (!t.stripe_payment_intent) return "no_card";
   const s = stripe(); if (!s) return "failed";
   try {

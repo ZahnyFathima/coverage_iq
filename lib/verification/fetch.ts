@@ -9,7 +9,7 @@ import { parseHTML } from "linkedom";
 /** Pages come from URLs people paste, so nothing here may reach the server's own network. */
 const blocked = new net.BlockList();
 for (const [a, n] of [["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12], ["192.0.0.0", 24], ["192.0.2.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15], ["198.51.100.0", 24], ["203.0.113.0", 24], ["224.0.0.0", 3]] as const) blocked.addSubnet(a, n, "ipv4");
-for (const [a, n] of [["::", 127], ["64:ff9b::", 96], ["fc00::", 7], ["fe80::", 10], ["ff00::", 8], ["2001:db8::", 32]] as const) blocked.addSubnet(a, n, "ipv6");
+for (const [a, n] of [["::", 127], ["64:ff9b::", 96], ["fc00::", 7], ["fe80::", 10], ["ff00::", 8], ["2001:db8::", 32], ["2001::", 32], ["2002::", 16]] as const) blocked.addSubnet(a, n, "ipv6");
 export function privateAddress(ip: string) {
   const v4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip)?.[1] ?? ip;
   return net.isIPv4(v4) ? blocked.check(v4, "ipv4") : !net.isIPv6(v4) || /^::ffff:/i.test(v4) || blocked.check(v4, "ipv6");

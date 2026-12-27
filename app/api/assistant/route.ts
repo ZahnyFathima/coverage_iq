@@ -30,7 +30,7 @@ export async function DELETE(req: Request) {
 }
 export async function POST(req: Request) {
   // Browsers send Origin on every POST; another site's page can't use someone's session here.
-  const origin = req.headers.get("origin"); if (origin && new URL(origin).host !== req.headers.get("host")) return no(403, "forbidden");
+  const origin = req.headers.get("origin"); if (origin && (!URL.canParse(origin) || new URL(origin).host !== req.headers.get("host"))) return no(403, "forbidden");
   const u = await apiUser(); if (!u) return no(401, "forbidden"); const staff = !u.profile.client_id && ["admin", "owner"].includes(u.profile.role); if (!u.profile.client_id && !staff) return no(403, "forbidden");
   const body = z.object({ message: z.string().trim().min(1).max(2000), conversation: z.string().uuid().nullish() }).safeParse(await req.json().catch(() => null)); if (!body.success) return no(400, "bad_input");
   const rules = await getPublicRules(); if (!rules.features.assistant) return no(403, "feature_off");
